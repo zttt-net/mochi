@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+data/
+shots/
+*.db
+*.db-wal
+*.db-shm
+error.log
+error.log.1
+.venv/
+venv/
+.DS_Store
+.totp_key
+*.env
+bookslite.env
+*.zip.enc

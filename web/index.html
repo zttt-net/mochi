@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>麻薯账本（Mochi）</title>
+  <!-- PWA / 手机：统一品牌色与独立窗口；manifest 走同源静态文件，桌面 app:// 下忽略即可 -->
+  <meta name="theme-color" content="#FFFBF5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="麻薯账本" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- 界面 favicon 直接吃矢量图：任何 DPI 下都清晰，不用维护多份位图 -->
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <!-- 与 assets/icon.svg 同一造型（内联，避免多一次请求，也没有加载闪烁） -->
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <rect width="1024" height="1024" rx="224" fill="#FFFBF5" />
+            <path d="M 280 640 C 280 400 600 200 744 280 C 820 320 824 560 600 680 Z" fill="#8A9A5B" />
+            <path d="M 200 600 C 200 800 400 860 512 860 C 624 860 824 800 824 600 C 824 450 680 350 512 350 C 344 350 200 450 200 600 Z" fill="#F2A0A1" />
+            <path d="M 300 620 C 350 560 450 540 512 540" fill="none" stroke="#FFFBF5" stroke-width="32" stroke-linecap="round" opacity="0.6" />
+            <rect x="380" y="650" width="264" height="32" rx="16" fill="#FFFBF5" opacity="0.8" />
+            <rect x="420" y="720" width="184" height="32" rx="16" fill="#FFFBF5" opacity="0.5" />
+          </svg>
+        </span>
+        <div>
+          <strong id="brandName">麻薯账本</strong>
+          <small id="brandSub">数据只存本机 · 离线可用</small>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button data-route="dashboard" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z"/></svg>
+          <span class="nl">首页</span>
+        </button>
+        <button data-route="cash" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          <span class="nl">账单</span>
+        </button>
+        <!-- 中间凸起的主操作：与 #addBtn 同一入口，桌面隐藏 -->
+        <button class="ios-fab" id="iosFab" aria-label="记一笔" title="记一笔">＋</button>
+        <button data-route="analysis" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M2 20h20"/></svg>
+          <span class="nl">分析</span>
+        </button>
+        <button class="nav-tab" id="moreBtn" aria-label="更多" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+          <span class="nl">更多</span>
+        </button>
+        <div class="nav-more" id="navMore">
+          <button data-route="reports">统计</button>
+          <button data-route="master">账户分类</button>
+          <button data-route="data">数据</button>
+          <button data-route="search">搜索</button>
+          <button data-route="settings">设置</button>
+        </div>
+      </nav>
+      <div class="offline" id="offlineBadge">离线可用 · 仅本机</div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <h1 id="pageTitle">首页</h1>
+        <div class="actions">
+          <button class="ghost" id="langBtn">EN</button>
+          <button class="primary" id="addBtn">＋ 记一笔</button>
+        </div>
+      </header>
+      <div id="readonlyBanner" class="banner" hidden></div>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <div id="vaultRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- SQLite WASM（MIT，本地打包，不走 CDN） -->
+  <script src="./vendor/sql-wasm.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

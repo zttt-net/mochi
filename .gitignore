@@ -1,0 +1,62 @@
+# 本地数据库与备份（绝不入库）
+data/*
+!data/.gitkeep
+data/backup/*
+!data/backup/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 加密备份与密钥
+*.zip.enc
+*.enc
+.totp_key
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+.cache/
+
+# 日志与诊断
+*.log
+error.log
+diagnostics/
+
+# 环境与本地配置
+.env
+.env.*
+!.env.example
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 归档只读副本：保留入库（作为基线证据）
+# archive/ 不忽略
+
+# 本地临时（chrome profile / 截图调试）
+.tmp/
+
+# 备份下载产物（含账务密文，不入库）
+reports/ui/downloads/
+
+# 发布产物（构建生成，不入库；发布时随 release 附件分发）
+dist/
+
+# 桌面包产物（NSIS 安装包 / 便携版 / win-unpacked）
+dist-desktop/
+build-info.json
+
+# 线上发布站（由 npm run release:site 组装，可复现，不入库）
+dist-release/
+
+# 整站分发包（由 dist-release/ 打包，可复现，不入库）
+mochi-ledger-site-*.zip
+
+# 源码归档（由 git ls-files 打包，可复现，不入库）
+mochi-ledger-source-*.zip

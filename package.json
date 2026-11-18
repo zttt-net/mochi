@@ -1,0 +1,51 @@
+{
+  "name": "mochi-ledger",
+  "version": "0.8.0",
+  "versionType": "minor",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "author": "麻薯账本",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "麻薯账本（Mochi）：个人/家庭离线记账，Web(PWA) + Windows 桌面，本地库为账务唯一真相",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "verify:schema": "python tools/verify_schema.py",
+    "gen:schema-sql": "node tools/gen-schema-sql.mjs",
+    "check:schema-sql": "node tools/gen-schema-sql.mjs --check",
+    "gate": "npm run verify:schema && npm run check:schema-sql && npm run check:version && npm test",
+    "check:backup": "node tools/check-backup.mjs",
+    "verify:ui": "node tools/ui-verify.mjs",
+    "verify:ui:import": "node tools/ui-import-verify.mjs",
+    "verify:ui:export": "node tools/ui-export-verify.mjs",
+    "verify:ui:analysis": "node tools/ui-analysis-verify.mjs",
+    "verify:ui:migration": "node tools/ui-migration-v3-verify.mjs",
+    "walkthrough:analysis": "node tools/ui-analysis-walkthrough.mjs",
+    "bench:analysis": "node tools/analysis-bench.mjs",
+    "check:version": "node tools/gen-version.mjs --check",
+    "gen:version": "node tools/gen-version.mjs",
+    "build:release": "node tools/build-release.mjs",
+    "verify:release": "python tools/verify-release.py",
+    "smoke:release": "node tools/release-smoke.mjs",
+    "release": "npm run gate && node tools/build-release.mjs --strict && npm run verify:release && npm run smoke:release",
+    "verify:ui:vault": "node tools/ui-vault-verify.mjs",
+    "verify:ui:defaults": "node tools/ui-defaults-verify.mjs",
+    "desktop:dev": "electron .",
+    "desktop:build": "node tools/desktop-build.mjs",
+    "desktop:verify": "node tools/desktop-verify.mjs",
+    "desktop:smoke": "node tools/desktop-smoke.mjs",
+    "desktop:release": "npm run gate && npm run icons && npm run desktop:build && npm run desktop:verify && npm run desktop:smoke",
+    "icons": "node tools/gen-icons.mjs",
+    "release:site": "node tools/build-release-site.mjs",
+    "verify:site": "node tools/site-smoke.mjs",
+    "verify:mobile": "node tools/mobile-smoke.mjs",
+    "verify:apple": "node tools/apple-ui-smoke.mjs"
+  },
+  "dependencies": {
+    "sql.js": "1.16.0"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "26.18.0"
+  }
+}

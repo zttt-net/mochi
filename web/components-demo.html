@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>bl-* 组件展示 · Components Gallery</title>
+  <!-- 项目基础样式（CSS 变量定义于 web/styles.css:1-11） -->
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- 组件库样式（由组件实现方提供） -->
+  <link rel="stylesheet" href="./components/components.css" />
+  <style>
+    /* ===== 仅用于本展示页的局部样式，统一 bl-demo- 前缀，不污染组件与业务样式 ===== */
+    .bl-demo-wrap { max-width: 1040px; margin: 0 auto; padding: 18px 22px 72px; }
+    .bl-demo-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 20px; margin-bottom: 12px;
+    }
+    .bl-demo-head h1 { font-size: 22px; margin: 0 0 6px; }
+    .bl-demo-lead { color: var(--muted); margin: 0; font-size: 13px; }
+    .bl-demo-lang {
+      flex: 0 0 auto; background: var(--panel); border: 1px solid var(--line);
+      padding: 8px 14px; border-radius: 9px; font-weight: 600; color: var(--brand);
+    }
+    .bl-demo-lang:hover { border-color: var(--brand); }
+    .bl-demo-note {
+      background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe;
+      border-radius: 10px; padding: 10px 14px; font-size: 13px; margin: 0 0 20px;
+    }
+    .bl-demo-section {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+    }
+    .bl-demo-section > h2 {
+      font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;
+    }
+    .bl-demo-tag {
+      font-size: 11px; font-weight: 600; color: var(--brand);
+      background: #eef2ff; border-radius: 6px; padding: 2px 7px;
+    }
+    .bl-demo-desc { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .bl-demo-stage {
+      display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px;
+      background: var(--bg); border: 1px dashed var(--line);
+      border-radius: 10px; padding: 14px; margin-bottom: 12px;
+    }
+    .bl-demo-stage > * { max-width: 100%; }
+    .bl-demo-stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 220px; flex: 1 1 260px; }
+    .bl-demo-stage-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bl-demo-mini-btn {
+      background: var(--panel); border: 1px solid var(--line); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px;
+    }
+    .bl-demo-mini-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .bl-demo-mini-btn:focus-visible, .bl-demo-lang:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .bl-demo-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .bl-demo-code { border-top: 1px solid var(--line); padding-top: 8px; }
+    .bl-demo-code summary {
+      cursor: pointer; color: var(--brand); font-size: 12px; font-weight: 600;
+      padding: 4px 0; list-style: none;
+    }
+    .bl-demo-code summary::-webkit-details-marker { display: none; }
+    .bl-demo-code summary::before { content: "▸ "; }
+    .bl-demo-code[open] summary::before { content: "▾ "; }
+    .bl-demo-code pre {
+      background: #0f172a; color: #e2e8f0; border-radius: 9px;
+      padding: 12px 14px; overflow: auto; margin: 8px 0 0;
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .bl-demo-code code { white-space: pre; }
+    .bl-demo-log {
+      background: #0b1220; color: #94a3b8; border-radius: 9px; padding: 10px 12px;
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-height: 64px; max-height: 180px; overflow: auto;
+    }
+    .bl-demo-log-line { border-bottom: 1px solid #1f2937; padding: 1px 0; }
+    .bl-demo-log-line b { color: #7dd3fc; }
+    .bl-demo-hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    @media (max-width: 760px) {
+      .bl-demo-wrap { padding: 12px 12px 64px; }
+      .bl-demo-head { flex-direction: column; }
+      .bl-demo-head h1 { font-size: 18px; }
+      .bl-demo-section { padding: 14px; }
+      .bl-demo-stage { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bl-demo-*, .bl-demo-*::before, .bl-demo-*::after {
+        transition: none !important; animation: none !important; scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bl-demo-wrap">
+    <header class="bl-demo-head">
+      <div>
+        <h1 id="demoTitle" data-ui="title">bl-* 组件展示</h1>
+        <p class="bl-demo-lead" data-ui="lead">light DOM · 零依赖 · bl- 事件 · 文案走 i18n</p>
+      </div>
+      <button type="button" class="bl-demo-lang" id="langBtn">EN</button>
+    </header>
+
+    <p class="bl-demo-note" data-ui="langNote">
+      切换语言后：组件文案（经 setTranslator 注入 i18n）与页面文案会同步更新；下方「事件日志」可观察 bl-* 事件。
+    </p>
+
+    <main>
+      <!-- ============ 1. bl-button ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-button">
+        <h2 id="h-button"><span class="bl-demo-tag">1 / 8</span> &lt;bl-button&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descButton">按钮：primary / ghost / danger / link，以及 disabled、loading、error-code、full-width、href、icon；点击触发 bl-click。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-row">
+            <bl-button id="btnPrimary" variant="primary"><span data-i18n="btn.save">保存</span></bl-button>
+            <bl-button variant="ghost"><span data-i18n="btn.cancel">取消</span></bl-button>
+            <bl-button variant="danger"><span data-i18n="btn.delete">删除</span></bl-button>
+            <bl-button variant="link"><span data-i18n="settings.about">关于</span></bl-button>
+            <bl-button disabled><span data-i18n="btn.save">保存</span></bl-button>
+            <bl-button loading><span data-i18n="btn.save">保存</span></bl-button>
+            <bl-button error-code="NAME_REQUIRED"><span data-i18n="btn.save">保存</span></bl-button>
+            <bl-button icon="¥"><span data-i18n="btn.add">记一笔</span></bl-button>
+            <bl-button href="#sec-button"><span data-i18n="settings.about">链接按钮</span></bl-button>
+          </div>
+          <div class="bl-demo-stage-col" style="flex-basis: 100%;">
+            <bl-button variant="primary" full-width><span data-i18n="btn.save">整行宽度按钮 full-width</span></bl-button>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;!-- 文案可放插槽；error-code 由组件经 translator 翻译 --&gt;
+&lt;bl-button id="save" variant="primary"&gt;保存&lt;/bl-button&gt;
+&lt;bl-button variant="danger" error-code="NAME_REQUIRED"&gt;删除&lt;/bl-button&gt;
+&lt;bl-button loading&gt;保存&lt;/bl-button&gt;
+&lt;bl-button href="/settings"&gt;设置&lt;/bl-button&gt;
+
+&lt;script type="module"&gt;
+  import { setTranslator } from './components/index.mjs';
+  import { t } from './i18n.mjs';
+  setTranslator((key) =&gt; t(key));
+  document.querySelector('#save').addEventListener('bl-click', (e) =&gt; {
+    console.log('clicked', e.detail);
+  });
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 2. bl-dialog ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-dialog">
+        <h2 id="h-dialog"><span class="bl-demo-tag">2 / 8</span> &lt;bl-dialog&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descDialog">对话框：open / title / size / 焦点归还（restore-focus）/ 背板与 Esc 关闭；默认插槽 + name="footer" 插槽；事件 bl-open / bl-close / bl-cancel / bl-confirm。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-col">
+            <div class="bl-demo-stage-row">
+              <button type="button" class="bl-demo-mini-btn" id="openDialogBtn"><span data-i18n="confirm.delete">打开对话框</span></button>
+              <label class="bl-demo-toggle"><input type="checkbox" id="chkBackdrop" checked /> close-on-backdrop</label>
+              <label class="bl-demo-toggle"><input type="checkbox" id="chkEsc" checked /> close-on-esc</label>
+            </div>
+            <p class="bl-demo-hint" data-ui="focusHint">焦点归还演示：先点「打开对话框」，关闭后焦点应回到「打开对话框」按钮（见事件日志）。</p>
+          </div>
+
+          <bl-dialog id="demoDialog" title="confirm.delete" described-by="demoDialogDesc"
+                     close-on-backdrop close-on-esc restore-focus size="md">
+            <p id="demoDialogDesc" data-i18n="settings.privacy">这是对话框内容，文案使用 i18n key，由组件内部 translator 翻译。</p>
+            <div slot="footer" class="bl-demo-stage-row" style="justify-content: flex-end;">
+              <button type="button" class="bl-demo-mini-btn" data-dialog-cancel><span data-i18n="btn.cancel">取消</span></button>
+              <button type="button" class="bl-demo-mini-btn" data-dialog-confirm><span data-i18n="btn.save">确认</span></button>
+            </div>
+          </bl-dialog>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;button id="open" type="button"&gt;打开&lt;/button&gt;
+&lt;bl-dialog id="dlg" title="confirm.delete" described-by="dlgDesc"
+           close-on-backdrop close-on-esc restore-focus size="md"&gt;
+  &lt;p id="dlgDesc"&gt;确定删除这笔账单？&lt;/p&gt;
+  &lt;div slot="footer"&gt;
+    &lt;button type="button" data-act="cancel"&gt;取消&lt;/button&gt;
+    &lt;button type="button" data-act="confirm"&gt;确认&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/bl-dialog&gt;
+
+&lt;script type="module"&gt;
+  const dlg = document.querySelector('#dlg');
+  document.querySelector('#open').addEventListener('click', () =&gt;
+    dlg.setAttribute('open', ''));               // 打开
+  dlg.addEventListener('bl-cancel', () =&gt; dlg.removeAttribute('open'));
+  dlg.addEventListener('bl-confirm', () =&gt; dlg.removeAttribute('open'));
+  dlg.addEventListener('bl-close',  () =&gt; dlg.removeAttribute('open'));
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 3. bl-empty-state ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-empty">
+        <h2 id="h-empty"><span class="bl-demo-tag">3 / 8</span> &lt;bl-empty-state&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descEmpty">空状态：state = empty / loading / error 三态，error 态配 error-code；动作按钮触发 bl-action。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-col">
+            <div class="bl-demo-stage-row">
+              <button type="button" class="bl-demo-mini-btn" data-empty-state="empty">empty</button>
+              <button type="button" class="bl-demo-mini-btn" data-empty-state="loading">loading</button>
+              <button type="button" class="bl-demo-mini-btn" data-empty-state="error">error</button>
+            </div>
+            <bl-empty-state id="demoEmpty" state="empty"
+                            heading="dash.empty" description="dash.empty"
+                            action-label="btn.add" icon="¥"></bl-empty-state>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-empty-state id="empty" state="empty"
+  heading="dash.empty" description="dash.empty"
+  action-label="btn.add" icon="¥"&gt;&lt;/bl-empty-state&gt;
+
+&lt;script type="module"&gt;
+  const empty = document.querySelector('#empty');
+  empty.addEventListener('bl-action', () =&gt; console.log('action'));
+  // 切换状态：empty | loading | error
+  empty.setAttribute('state', 'error');
+  empty.setAttribute('error-code', 'NAME_REQUIRED');
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 4. bl-field ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-field">
+        <h2 id="h-field"><span class="bl-demo-tag">4 / 8</span> &lt;bl-field&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descField">表单字段：text / password / number / date / month / search / select；options 用 JS property 赋值；错误态用 error-code；事件 bl-input / bl-change / bl-invalid。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-col">
+            <bl-field label="form.note" name="note" type="text"
+                      placeholder="form.notePh" hint="form.notePh"></bl-field>
+            <bl-field label="vault.pass" name="pass" type="password"
+                      placeholder="vault.pass"></bl-field>
+            <bl-field id="demoSelect" label="form.account" name="account"
+                      type="select" value="cash"></bl-field>
+            <bl-field label="form.amount" name="amount" type="number"
+                      error-code="AMOUNT_EMPTY" required></bl-field>
+            <bl-field label="form.note" name="locked" type="text" disabled></bl-field>
+            <bl-field label="form.note" name="busy" type="text" loading></bl-field>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-field label="form.note" name="note" type="text"
+          placeholder="form.notePh" hint="form.notePh"&gt;&lt;/bl-field&gt;
+&lt;bl-field id="account" label="form.account" name="account" type="select"&gt;&lt;/bl-field&gt;
+&lt;bl-field label="form.amount" name="amount" type="number"
+          error-code="AMOUNT_EMPTY" required&gt;&lt;/bl-field&gt;
+
+&lt;script type="module"&gt;
+  // options 是 JS property，不是 HTML 属性
+  document.querySelector('#account').options = [
+    { value: 'cash', label: '现金' },
+    { value: 'bank', label: '银行卡' },
+  ];
+  const note = document.querySelector('bl-field[name="note"]');
+  note.addEventListener('bl-input',  (e) =&gt; console.log('input',  e.detail));
+  note.addEventListener('bl-change', (e) =&gt; console.log('change', e.detail));
+  note.addEventListener('bl-invalid',(e) =&gt; console.log('invalid', e.detail));
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 5. bl-badge ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-badge">
+        <h2 id="h-badge"><span class="bl-demo-tag">5 / 8</span> &lt;bl-badge&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descBadge">徽标：tone = neutral / brand / pos / neg / error / arch；label + max-chars 截断。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-row">
+            <bl-badge tone="neutral" label="neutral"></bl-badge>
+            <bl-badge tone="brand" label="brand"></bl-badge>
+            <bl-badge tone="pos" label="pos"></bl-badge>
+            <bl-badge tone="neg" label="neg"></bl-badge>
+            <bl-badge tone="error" label="error"></bl-badge>
+            <bl-badge tone="arch" label="arch"></bl-badge>
+            <bl-badge tone="brand" label="这是一段很长很长的徽标文案" max-chars="6"></bl-badge>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-badge tone="pos" label="已保存"&gt;&lt;/bl-badge&gt;
+&lt;bl-badge tone="arch" label="已归档"&gt;&lt;/bl-badge&gt;
+&lt;bl-badge tone="brand" label="这是一段很长很长的徽标文案" max-chars="6"&gt;&lt;/bl-badge&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 6. bl-toast ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-toast">
+        <h2 id="h-toast"><span class="bl-demo-tag">6 / 8</span> &lt;bl-toast&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descToast">轻提示：tone = info / success / error；调用 show(message, opts) 与 hide()，duration 控制停留时长。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-row">
+            <button type="button" class="bl-demo-mini-btn" data-toast="info"><span data-i18n="toast.saved">info</span></button>
+            <button type="button" class="bl-demo-mini-btn" data-toast="success"><span data-i18n="toast.saved">success</span></button>
+            <button type="button" class="bl-demo-mini-btn" data-toast="error"><span data-i18n="toast.deleted">error</span></button>
+            <button type="button" class="bl-demo-mini-btn" id="hideToastBtn">hide()</button>
+          </div>
+          <bl-toast id="demoToast" duration="2200"></bl-toast>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-toast id="toast" duration="2200"&gt;&lt;/bl-toast&gt;
+&lt;button id="ok" type="button"&gt;保存&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  const toast = document.querySelector('#toast');
+  document.querySelector('#ok').addEventListener('click', () =&gt;
+    toast.show('已保存到本机', { tone: 'success' }));  // info | success | error
+  // toast.hide();
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 7. bl-segmented ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-segmented">
+        <h2 id="h-segmented"><span class="bl-demo-tag">7 / 8</span> &lt;bl-segmented&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descSegmented">分段控件：options 用 JS property 赋值；支持左右方向键键盘操作（role=radiogroup）；事件 bl-change；另有 disabled / loading / size / error-code。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-col">
+            <bl-segmented id="demoSeg" name="range" value="m6"></bl-segmented>
+            <div class="bl-demo-stage-row">
+              <bl-segmented id="demoSegSmall" name="size" size="sm"></bl-segmented>
+              <bl-segmented name="off" disabled></bl-segmented>
+            </div>
+            <p class="bl-demo-hint" data-ui="keyboardHint">键盘演示：点选后用 ← / → 切换分段，Tab 聚焦到控件。</p>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-segmented id="range" name="range" value="m6"&gt;&lt;/bl-segmented&gt;
+
+&lt;script type="module"&gt;
+  const seg = document.querySelector('#range');
+  seg.options = [
+    { value: 'month', label: '本月' },
+    { value: 'm6',    label: '近 6 个月' },
+    { value: 'year',  label: '今年' },
+  ];
+  seg.addEventListener('bl-change', (e) =&gt; console.log('range', e.detail.value));
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 8. bl-progress-bar ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-progress">
+        <h2 id="h-progress"><span class="bl-demo-tag">8 / 8</span> &lt;bl-progress-bar&gt;</h2>
+        <p class="bl-demo-desc" data-ui="descProgress">进度条：正常值、越界值（value 超出 min/max 时钳制）、indeterminate 不确定态；label / value-text / tone / show-value。</p>
+        <div class="bl-demo-stage">
+          <div class="bl-demo-stage-col">
+            <bl-progress-bar value="45" max="100" label="进度" show-value></bl-progress-bar>
+            <bl-progress-bar value="130" max="100" label="越界 (130/100)" show-value tone="error"></bl-progress-bar>
+            <bl-progress-bar value="-20" min="0" max="100" label="越界 (-20)" show-value></bl-progress-bar>
+            <bl-progress-bar indeterminate label="加载中…"></bl-progress-bar>
+          </div>
+        </div>
+        <details class="bl-demo-code">
+          <summary data-ui="viewCode">查看代码</summary>
+<pre><code>&lt;bl-progress-bar value="45" max="100" label="进度" show-value&gt;&lt;/bl-progress-bar&gt;
+&lt;bl-progress-bar value="130" max="100" show-value&gt;&lt;/bl-progress-bar&gt;
+&lt;bl-progress-bar indeterminate label="加载中…"&gt;&lt;/bl-progress-bar&gt;</code></pre>
+        </details>
+      </section>
+
+      <!-- ============ 事件日志 ============ -->
+      <section class="bl-demo-section" aria-labelledby="h-log">
+        <h2 id="h-log" data-ui="logTitle">事件日志 (bl-*)</h2>
+        <p class="bl-demo-desc" data-ui="logDesc">所有 bl-* 事件在 document 上委托监听；用于验证事件契约与焦点归还行为。</p>
+        <div class="bl-demo-log" id="eventLog" role="log" aria-live="polite" aria-label="事件日志"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { t, setLang, getLang } from './i18n.mjs';
+    import { setTranslator } from './components/index.mjs';
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    // 组件库文案统一走现有 i18n：所有文案 key 由 t(key) 解析，随当前语言而变。
+    setTranslator((key) => t(key));
+
+    // 本展示页自身的双语文案（页面文案与组件文案分离，便于核对同步效果）
+    const UI = {
+      zh: {
+        title: 'bl-* 组件展示',
+        lead: 'light DOM · 零依赖 · bl- 事件 · 文案走 i18n',
+        langNote: '切换语言后：组件文案（经 setTranslator 注入 i18n）与页面文案会同步更新；下方「事件日志」可观察 bl-* 事件。',
+        descButton: '按钮：primary / ghost / danger / link，以及 disabled、loading、error-code、full-width、href、icon；点击触发 bl-click。',
+        descDialog: '对话框：open / title / size / 焦点归还（restore-focus）/ 背板与 Esc 关闭；默认插槽 + name="footer" 插槽；事件 bl-open / bl-close / bl-cancel / bl-confirm。',
+        focusHint: '焦点归还演示：先点「打开对话框」，关闭后焦点应回到「打开对话框」按钮（见事件日志）。',
+        descEmpty: '空状态：state = empty / loading / error 三态，error 态配 error-code；动作按钮触发 bl-action。',
+        descField: '表单字段：text / password / number / date / month / search / select；options 用 JS property 赋值；错误态用 error-code；事件 bl-input / bl-change / bl-invalid。',
+        descBadge: '徽标：tone = neutral / brand / pos / neg / error / arch；label + max-chars 截断。',
+        descToast: '轻提示：tone = info / success / error；调用 show(message, opts) 与 hide()，duration 控制停留时长。',
+        descSegmented: '分段控件：options 用 JS property 赋值；支持左右方向键键盘操作（role=radiogroup）；事件 bl-change；另有 disabled / loading / size / error-code。',
+        keyboardHint: '键盘演示：点选后用 ← / → 切换分段，Tab 聚焦到控件。',
+        descProgress: '进度条：正常值、越界值（value 超出 min/max 时钳制）、indeterminate 不确定态；label / value-text / tone / show-value。',
+        viewCode: '查看代码',
+        logTitle: '事件日志 (bl-*)',
+        logDesc: '所有 bl-* 事件在 document 上委托监听；用于验证事件契约与焦点归还行为。',
+        dialogTitle: '删除确认',
+        dialogBody: '这是对话框内容，文案使用 i18n key，由组件内部 translator 翻译。',
+        opened: '对话框已打开',
+        closed: '对话框已关闭，焦点归还到触发按钮',
+      },
+      en: {
+        title: 'bl-* Components Gallery',
+        lead: 'light DOM · zero dependencies · bl- events · i18n-driven copy',
+        langNote: 'After switching language: component copy (injected via setTranslator) and page copy update together; watch the "Event log" below for bl-* events.',
+        descButton: 'Buttons: primary / ghost / danger / link, plus disabled, loading, error-code, full-width, href, icon; click fires bl-click.',
+        descDialog: 'Dialog: open / title / size / focus restore / backdrop & Esc close; default slot + name="footer" slot; events bl-open / bl-close / bl-cancel / bl-confirm.',
+        focusHint: 'Focus-restore demo: click "Open dialog", then close it — focus should return to the trigger button (see event log).',
+        descEmpty: 'Empty state: state = empty / loading / error, with error-code for the error state; action button fires bl-action.',
+        descField: 'Field: text / password / number / date / month / search / select; options set as a JS property; error state via error-code; events bl-input / bl-change / bl-invalid.',
+        descBadge: 'Badge: tone = neutral / brand / pos / neg / error / arch; label + max-chars truncation.',
+        descToast: 'Toast: tone = info / success / error; call show(message, opts) and hide(); duration controls visibility.',
+        descSegmented: 'Segmented: options set as a JS property; arrow-key keyboard support (role=radiogroup); event bl-change; also disabled / loading / size / error-code.',
+        keyboardHint: 'Keyboard demo: focus the control, then press ← / → to switch segments.',
+        descProgress: 'Progress bar: normal value, out-of-range value (clamped to min/max), indeterminate state; label / value-text / tone / show-value.',
+        viewCode: 'View code',
+        logTitle: 'Event log (bl-*)',
+        logDesc: 'All bl-* events are delegated on document; use this to verify the event contract and focus-restore behavior.',
+        dialogTitle: 'Confirm deletion',
+        dialogBody: 'This is dialog content. The copy uses an i18n key and is translated by the component translator.',
+        opened: 'Dialog opened',
+        closed: 'Dialog closed, focus restored to trigger',
+      },
+    };
+
+    // 页面自身静态文案 + 插槽（data-i18n）文案刷新
+    function paintChrome() {
+      const lang = getLang();
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      const d = UI[lang];
+      $$('[data-ui]').forEach((el) => { el.textContent = d[el.dataset.ui] ?? el.textContent; });
+      $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+
+      // JS property 型选项（options 是属性，不会随 DOM 文案自动更新，这里显式重赋）
+      const account = $('#demoSelect');
+      if (account) account.options = [
+        { value: 'cash', label: t('master.cash') },
+        { value: 'bank', label: t('master.bank') },
+        { value: 'platform', label: t('master.platform') },
+      ];
+      const seg = $('#demoSeg');
+      if (seg) seg.options = [
+        { value: 'month', label: t('analysis.rangeMonth') },
+        { value: 'm6', label: t('analysis.range6m') },
+        { value: 'year', label: t('analysis.rangeYear') },
+      ];
+      const segSmall = $('#demoSegSmall');
+      if (segSmall) segSmall.options = [
+        { value: 's', label: t('data.schema') },
+        { value: 'm', label: t('analysis.na') },
+      ];
+      // 组件属性型文案（title / heading 等）传的是 key；translator 重新注入后会按新语言重渲染
+      const dlg = $('#demoDialog');
+      if (dlg) dlg.setAttribute('title', 'confirm.delete');
+    }
+
+    // 中英切换：setLang 更新语言 → 重新 setTranslator 触发已挂载组件按新语言重渲染 → 刷新页面文案
+    function switchLang() {
+      const next = getLang() === 'zh' ? 'en' : 'zh';
+      setLang(next);
+      setTranslator((key) => t(key));
+      paintChrome();
+    }
+    $('#langBtn').addEventListener('click', switchLang);
+
+    // ---------- 事件日志（document 委托，验证所有 bl-* 事件） ----------
+    const logBox = $('#eventLog');
+    const BL_EVENTS = ['bl-click', 'bl-open', 'bl-close', 'bl-cancel', 'bl-confirm',
+      'bl-action', 'bl-input', 'bl-change', 'bl-invalid'];
+    function logEvent(type, extra) {
+      const line = document.createElement('div');
+      line.className = 'bl-demo-log-line';
+      const time = new Date().toLocaleTimeString();
+      line.innerHTML = `<b>[${time}]</b> ${type}${extra ? ' · ' + extra : ''}`;
+      logBox.prepend(line);
+      while (logBox.childElementCount > 30) logBox.lastElementChild.remove();
+    }
+    BL_EVENTS.forEach((evt) => document.addEventListener(evt, (e) => {
+      const detail = e.detail ? JSON.stringify(e.detail) : '';
+      logEvent(evt, detail);
+    }));
+
+    // ---------- 2. bl-dialog 交互 ----------
+    const dialog = $('#demoDialog');
+    const openBtn = $('#openDialogBtn');
+    openBtn.addEventListener('click', () => {
+      window.__dlgTrigger = document.activeElement; // 记录触发元素，验证焦点归还
+      dialog.setAttribute('open', '');
+      logEvent('demo', UI[getLang()].opened);
+    });
+    $('#chkBackdrop').addEventListener('change', (e) => {
+      e.target.checked ? dialog.setAttribute('close-on-backdrop', '')
+                       : dialog.removeAttribute('close-on-backdrop');
+    });
+    $('#chkEsc').addEventListener('change', (e) => {
+      e.target.checked ? dialog.setAttribute('close-on-esc', '')
+                       : dialog.removeAttribute('close-on-esc');
+    });
+    $$('[data-dialog-cancel]').forEach((b) => b.addEventListener('click', () => {
+      dialog.removeAttribute('open');
+    }));
+    $$('[data-dialog-confirm]').forEach((b) => b.addEventListener('click', () => {
+      dialog.removeAttribute('open');
+    }));
+    dialog.addEventListener('bl-close', () => {
+      const back = window.__dlgTrigger === document.activeElement;
+      logEvent('bl-close', UI[getLang()].closed + ` (focus back: ${back})`);
+    });
+
+    // ---------- 3. bl-empty-state 三态切换 ----------
+    const empty = $('#demoEmpty');
+    $$('[data-empty-state]').forEach((b) => b.addEventListener('click', () => {
+      const state = b.dataset.emptyState;
+      empty.setAttribute('state', state);
+      if (state === 'error') empty.setAttribute('error-code', 'NAME_REQUIRED');
+      else empty.removeAttribute('error-code');
+    }));
+
+    // ---------- 6. bl-toast 各 tone ----------
+    const toast = $('#demoToast');
+    const TOAST_MSG = { info: 'toast.saved', success: 'toast.saved', error: 'toast.deleted' };
+    $$('[data-toast]').forEach((b) => b.addEventListener('click', () => {
+      const tone = b.dataset.toast;
+      toast.show(t(TOAST_MSG[tone]), { tone });
+    }));
+    $('#hideToastBtn').addEventListener('click', () => toast.hide());
+
+    // ---------- 7. bl-segmented 初始值 ----------
+    // options 已在 paintChrome 中以当前语言赋值
+    paintChrome();
+  </script>
+</body>
+</html>

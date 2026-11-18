@@ -1,0 +1,89 @@
+# electron-builder 配置 · 麻薯账本（Mochi）桌面版
+#
+# 设计要点：
+#   · 只打 web/ + src/ + desktop/，tests/tools/reports/archive 不进包（体积与攻击面都要小）
+#   · NSIS 按用户安装（perMachine: false）→ 装到 %LOCALAPPDATA%\Programs\麻薯账本\，不请求 UAC
+#   · 卸载默认保留 %APPDATA%\MochiLedger（账本密文），由用户决定是否删
+#   · 首版不做代码签名：SmartScreen 会提示，安装说明里写清「更多信息 → 仍要运行」
+#   · 图标只有一个矢量源 assets/icon.svg，位图由 tools/gen-icons.mjs 生成，别手改
+appId: app.mochi.ledger            # 必须与 desktop/main.mjs 的 APP_ID 一致（任务栏归组/卸载项）
+productName: 麻薯账本
+copyright: Copyright © 2026 麻薯账本
+
+asar: true
+compression: normal
+
+# 只保留中文/英文语言包：默认 50 多种语言占 41MB，对本应用毫无意义
+electronLanguages:
+  - zh-CN
+  - en-US
+
+directories:
+  # 实际输出目录由 tools/desktop-build.mjs 覆盖为 dist-desktop/v<version>：
+  # 每个版本一个独立目录，上一版的残留不会混进本版的校验和。
+  output: dist-desktop
+  buildResources: desktop/resources
+
+# 白名单式打包：多一个文件都不进包
+files:
+  - package.json
+  - LICENSE
+  - build-info.json
+  - web/**/*
+  - src/**/*
+  - desktop/main.mjs
+  - desktop/protocol.mjs
+  - desktop/preload.cjs
+  - desktop/resources/icon.png
+  - docs/THIRD-PARTY.md
+  - docs/COPYRIGHT.md
+  - docs/PRIVACY.md
+  - "!**/*.map"
+  - "!**/*.md.bak"
+  # 运行期用的是 web/vendor/ 里那份 sql.js 产物（本地打包、不走 CDN），
+  # npm 树里的 sql.js 只服务于测试，整棵 node_modules 都不进包。
+  - "!node_modules/**/*"
+
+extraMetadata:
+  main: desktop/main.mjs
+
+# ---- 图标：一份矢量源，三套平台格式 ----
+#   Windows  icon.ico（16/20/24/32/40/48/64/96/128/256 多帧）→ exe 资源 + 安装包 + 卸载项 + 任务栏
+#   macOS    icon.icns（16~1024 共 11 块）→ .app 图标（当前不出 mac 包，资产先备好）
+#   Linux    icons/{16..512}.png → hicolor 主题尺寸阶梯
+win:
+  icon: desktop/resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  # 兼容 Win10 1809 x64 及以上 / Win11 x64
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  artifactName: 麻薯账本-Setup-${version}-x64.${ext}
+  oneClick: false                      # 走向导，允许改安装目录
+  perMachine: false                    # 按用户安装，不写 Program Files、不请求 UAC
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 麻薯账本
+  uninstallDisplayName: 麻薯账本 ${version}
+  deleteAppDataOnUninstall: false       # 默认保留账本，需要删时由用户手动确认
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+  menuCategory: false
+
+portable:
+  artifactName: 麻薯账本-${version}-x64.${ext}
+
+mac:
+  icon: desktop/resources/icon.icns
+  category: public.app-category.finance
+
+linux:
+  icon: desktop/resources/icons
+  category: Office

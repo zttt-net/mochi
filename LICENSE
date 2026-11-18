@@ -1,0 +1,23 @@
+Proprietary License — All Rights Reserved
+私有许可 — 保留所有权利
+
+Copyright (c) 2026 吴松
+
+本仓库及其全部衍生作品（含源码、数据库结构、文档、构建产物）为版权人私有财产。
+未经版权人书面许可，任何人不得复制、修改、分发、再许可、公开传播或用于商业用途。
+
+This repository and all derivative works (including source code, database schema,
+documentation and build artifacts) are the proprietary property of the copyright
+holder. No part may be copied, modified, distributed, sublicensed, made publicly
+available or used commercially without prior written permission.
+
+---
+
+权利所有人：吴松
+联系方式：wuusong@live.com
+网址：www.zttt.net
+
+说明（非许可条款）：
+- 版权许可申请、权利异议与侵权举报，请通过上述联系方式联系权利所有人。
+- 若计划开源，可整体替换为 MIT / Apache-2.0 等许可证，并同步更新本文件与 README。
+- 引入任何第三方库时，须在 docs/THIRD-PARTY.md 登记其许可证。

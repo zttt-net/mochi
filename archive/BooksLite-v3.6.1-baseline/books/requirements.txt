@@ -1,0 +1,12 @@
+# BooksLite 运行时依赖
+#
+# 只有一项，但**生产必须安装**：
+#   pip install -r requirements.txt
+#
+# 它负责两件事，缺了都会降级：
+#   1. TOTP 双因素密钥加密存储（Fernet，库内为 enc:v1: 密文，密钥在 data/.totp_key）
+#      —— 不装则降级为 plain: 明文，等于双因素失效；
+#         对外提供服务时程序会直接拒绝启动（BOOKS_ALLOW_PLAIN_TOTP=1 可强制放行，仅限试用）
+#   2. 备份口令加密（.zip.enc）
+#      —— 不装则「系统设置 → 数据备份」里设置口令会直接报错
+cryptography>=42.0

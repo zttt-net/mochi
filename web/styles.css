@@ -1,0 +1,592 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --line: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --brand: #2563eb;
+  --pos: #16a34a;
+  --neg: #dc2626;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100%; }
+.side {
+  background: var(--panel); border-right: 1px solid var(--line);
+  padding: 18px 14px; display: flex; flex-direction: column; gap: 18px;
+}
+.brand { display: flex; gap: 10px; align-items: center; }
+.logo {
+  width: 34px; height: 34px; border-radius: 9px; overflow: hidden;
+  display: grid; place-items: center; flex: none;
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.12);
+}
+.logo svg { width: 100%; height: 100%; display: block; }
+.brand strong { display: block; font-size: 15px; }
+.brand small { color: var(--muted); font-size: 11px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button {
+  text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 9px; color: var(--muted);
+}
+.nav button:hover { background: #f3f4f6; color: var(--text); }
+.nav button.active { background: #eef2ff; color: var(--brand); font-weight: 600; }
+/* 桌面：保留原竖排文字侧栏；图标 tab 与「更多」只在窄屏出现 */
+.nav-tab svg { display: none; }
+#moreBtn { display: none; }
+.nav-more { display: contents; }
+.offline { margin-top: auto; font-size: 11px; color: var(--muted); padding: 8px 10px; border: 1px dashed var(--line); border-radius: 9px; }
+
+.main { padding: 18px 22px 40px; max-width: 1040px; width: 100%; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.top h1 { font-size: 20px; margin: 0; }
+.actions { display: flex; gap: 8px; }
+button.primary { background: var(--brand); color: #fff; border: 0; padding: 9px 14px; border-radius: 9px; font-weight: 600; }
+button.ghost { background: var(--panel); border: 1px solid var(--line); padding: 8px 12px; border-radius: 9px; }
+button.danger { background: #fef2f2; color: var(--neg); border: 1px solid #fecaca; padding: 6px 10px; border-radius: 8px; }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.cards.cards4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.card .label { color: var(--muted); font-size: 12px; }
+.card .value { font-size: 22px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.panel h2 { font-size: 14px; margin: 0 0 10px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f3f4f6; }
+.row:last-child { border-bottom: 0; }
+.row .sub { color: var(--muted); font-size: 12px; }
+.row-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.row-actions button { font-size: 12px; }
+.hint { color: var(--muted); font-size: 12px; margin: -4px 0 12px; }
+.pos { color: var(--pos); font-variant-numeric: tabular-nums; }
+.neg { color: var(--neg); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.banner { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+body.readonly .danger, body.readonly [data-act="backup"], body.readonly [data-act="restore"] { opacity: .45; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; text-align: left; white-space: nowrap; }
+.tbl th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: #fff; }
+.tbl td.memo { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.tbl tr:hover td { background: #fafafa; }
+.imp-map { padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+
+.empty { color: var(--muted); text-align: center; padding: 28px 0; }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.toolbar input, .toolbar select {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+}
+.toolbar input[type="search"] { flex: 1; min-width: 180px; }
+
+.day { margin: 14px 0 6px; color: var(--muted); font-size: 12px; }
+.txn { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+.txn:last-child { border-bottom: 0; }
+.txn .dot { width: 34px; height: 34px; border-radius: 50%; background: #f3f4f6; display: grid; place-items: center; font-size: 15px; }
+.txn .body { flex: 1; min-width: 0; }
+.txn .body .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.txn .body .s { color: var(--muted); font-size: 12px; }
+.txn .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.txn .x { border: 0; background: none; color: #c0c4cc; padding: 4px 6px; }
+
+.bar { height: 8px; background: #f3f4f6; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+form.stack { display: grid; gap: 8px; }
+form.stack input, form.stack select { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+form.stack label { font-size: 12px; color: var(--muted); }
+
+.soon { opacity: .65; }
+.badge { font-size: 11px; background: #f3f4f6; color: var(--muted); padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+
+.overlay { position: fixed; inset: 0; background: rgba(17,24,39,.35); display: grid; place-items: center; padding: 16px; z-index: 40; }
+.sheet { background: #fff; width: min(460px, 100%); border-radius: 16px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+.sheet h3 { margin: 0 0 14px; font-size: 17px; }
+.seg { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg button { flex: 1; padding: 8px; border: 1px solid var(--line); background: #fff; border-radius: 9px; color: var(--muted); }
+.seg button.on { border-color: var(--brand); color: var(--brand); background: #eef2ff; font-weight: 600; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; }
+.field .err { color: var(--neg); font-size: 12px; margin-top: 4px; min-height: 16px; }
+.sheet .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.sheet .foot button { padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line); background: #fff; }
+.sheet .foot button.primary { border: 0; background: var(--brand); color: #fff; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+  background: #111827; color: #fff; padding: 9px 14px; border-radius: 10px; opacity: 0;
+  transition: .2s; pointer-events: none; z-index: 60; font-size: 13px;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; bottom: 0; left: 0; right: 0; top: auto; border-right: 0; border-top: 1px solid var(--line); padding: 8px; z-index: 30; }
+  .brand, .offline { display: none; }
+  .nav { flex-direction: row; align-items: stretch; gap: 0; }
+  .nav button { padding: 8px 10px; font-size: 12px; text-align: center; }
+  .main { padding: 14px 14px 92px; }
+  .cards { grid-template-columns: 1fr; }
+  .cards.cards4 { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+
+/* ================= 财务分析（M8） ================= */
+.tiny { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.an-toolbar { align-items: center; }
+.an-span { margin-left: auto; font-size: 12px; }
+.seg-inline { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.seg-inline button { padding: 3px 9px; font-size: 12px; border: 1px solid var(--line); background: #fff; border-radius: 7px; color: var(--muted); white-space: nowrap; }
+.seg-inline button.on { border-color: var(--brand); color: var(--brand); background: #eef2ff; font-weight: 600; }
+
+/* 图表：配色全部走 CSS 变量，暗色主题下自动跟随 */
+.an-chart { width: 100%; height: auto; display: block; }
+.an-chart .an-grid { stroke: var(--line); stroke-width: 1; }
+.an-chart .an-zero { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 3 3; }
+.an-chart .an-bar { fill: var(--neg); opacity: .85; }
+.an-chart .an-line { fill: none; stroke: var(--pos); stroke-width: 2; stroke-linejoin: round; }
+.an-chart .an-dot { fill: var(--pos); }
+.an-chart .an-lbl { fill: var(--muted); font-size: 10px; }
+.an-legend { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.an-legend .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.an-legend .sw.neg { background: var(--neg); }
+.an-legend .sw.pos { background: var(--pos); }
+
+/* 分类构成 + 下钻 */
+.an-cat { padding: 6px 0; }
+.an-cat-head { border: 0; padding: 4px 0; }
+.an-cat-head.clickable { cursor: pointer; }
+.an-cat-head.clickable:hover { color: var(--brand); }
+.an-caret { display: inline-block; width: 14px; color: var(--muted); font-style: normal; transition: transform .15s; }
+.an-caret.on { transform: rotate(90deg); }
+.an-kids { padding: 2px 0 4px 20px; }
+.an-kid { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding: 3px 0; }
+/* 占比很小时也要留一丝可见宽度，否则看起来像"这一项没有条形" */
+.an-cat .bar > i { min-width: 3px; }
+.an-num { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+
+.an-rank { display: inline-block; width: 18px; color: var(--muted); font-size: 11px; }
+.an-arch { background: #fef3c7; color: #92400e; }
+.dim { opacity: .5; }
+
+.an-hints { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 11px; padding: 0 2px 8px; }
+
+/* ================= 账本锁屏（V1） ================= */
+/* 盖在所有界面之上：解锁前不允许看到主界面，也不允许触发记一笔 */
+.vault-screen {
+  position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 55%, #e0f2fe 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 20px; overflow: auto;
+}
+.vault-card {
+  width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(15, 23, 42, .12);
+}
+.vault-brand { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; }
+.vault-brand strong { display: block; font-size: 15px; }
+.vault-brand small { color: var(--muted); font-size: 11px; }
+.vault-card h3 { margin: 0 0 12px; font-size: 17px; }
+/* 账本名下拉：原生 select 去掉默认箭头，自绘 caret，保证 44px 触控高度与跨浏览器一致 */
+.vault-select { position: relative; }
+.vault-select select {
+  width: 100%; min-height: 44px; appearance: none; -webkit-appearance: none;
+  padding: 10px 36px 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--text); font: inherit; font-size: 14px;
+  text-overflow: ellipsis; cursor: pointer;
+}
+.vault-select select:hover:not(:disabled) { border-color: #c7d2fe; }
+.vault-select select:disabled { background: #f8fafc; color: var(--text); cursor: default; opacity: 1; }
+.vault-caret {
+  position: absolute; right: 14px; top: 50%; margin-top: -2px;
+  width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent;
+  border-top: 5px solid var(--muted); pointer-events: none;
+}
+.vault-onlyone { color: var(--muted); font-size: 11px; margin-top: 5px; }
+/* 「记住账本名」：整行可点（label 包裹），说明文字与勾选框同高对齐 */
+.vault-remember {
+  display: flex; align-items: flex-start; gap: 9px; padding: 8px 2px 10px; margin-bottom: 4px;
+  cursor: pointer; border-radius: 9px;
+}
+.vault-remember input { flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--brand); cursor: pointer; }
+.vault-remember-txt strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+.vault-remember-txt small { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 2px; }
+/* 口令可见性切换：按钮绝对定位在输入框右侧，不改输入框宽度布局 */
+.vault-pass { position: relative; }
+.vault-pass input { padding-right: 66px; }
+.vault-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; color: var(--brand); font-size: 12px;
+  padding: 6px 9px; min-height: 32px; border-radius: 8px;
+}
+.vault-eye:hover { background: #eef2ff; }
+/* 锁屏内的控件统一 44px 触控高度：输入框、下拉、主按钮三者等高才不显得参差 */
+.vault-card .field input { min-height: 44px; }
+.vault-actions button { min-height: 44px; }
+.vault-card :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.vault-actions { display: flex; gap: 8px; margin-top: 14px; }
+.vault-actions button { flex: 1; }
+.vault-links { display: flex; gap: 14px; margin-top: 14px; }
+.vault-links button { border: 0; background: none; color: var(--muted); font-size: 12px; padding: 0; text-decoration: underline; }
+.vault-links button:hover { color: var(--brand); }
+.vault-note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 9px 11px; border-radius: 9px; font-size: 12px; margin-bottom: 12px; }
+.vault-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 9px 11px; border-radius: 9px; font-size: 12px; margin: 10px 0; }
+.vault-err { background: #fef2f2; border: 1px solid #fecaca; color: var(--neg); padding: 9px 11px; border-radius: 9px; font-size: 12px; margin-bottom: 12px; }
+.vault-foot { color: var(--muted); font-size: 11px; }
+
+/* ================= 移动端适配（M9） =================
+ * 设计约束：
+ *   1. 桌面 / Electron 外观零变化 —— 下列规则只在窄屏、粗指针或无 hover 的设备命中；
+ *   2. env(safe-area-inset-*) 在无刘海设备求值为 0，全部带 fallback 以兼容旧内核；
+ *   3. 不引入外部依赖，与 asar 内同源一致。
+ */
+
+/* 触屏没有 hover：清掉粘滞高亮，改由 :active 给即时反馈 */
+@media (hover: none) {
+  .nav button:hover { background: none; color: var(--muted); }
+  .nav button.active:hover { background: #eef2ff; color: var(--brand); }
+  .tbl tr:hover td { background: transparent; }
+  .an-cat-head.clickable:hover { color: inherit; }
+  .vault-item:hover { border-color: var(--line); }
+  .vault-links button:hover { color: var(--muted); }
+}
+
+@media (pointer: coarse) {
+  /* 44px 是 Apple HIG / Material 的最小可点击尺寸 */
+  .nav button, .seg button, .seg-inline button,
+  .sheet .foot button, .vault-item, .vault-actions button,
+  .vault-links button, .row-actions button, .toolbar button,
+  button.primary, button.ghost, button.danger,
+  select, input[type="file"] { min-height: 44px; }
+  .txn .x { min-width: 44px; min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+}
+
+@media (max-width: 760px) {
+  html, body { -webkit-text-size-adjust: 100%; }
+
+  /* 刘海屏 / Home Indicator：顶部交给标题栏，底部加在导航与内容上 */
+  .top { padding-top: env(safe-area-inset-top, 0px); }
+  .side { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .main {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 底部导航：5 槽 tab bar（首页/账单/记账/分析/更多），次要页收进「更多」 */
+  .nav { position: relative; justify-content: space-around; }
+  .nav-tab {
+    flex: 1 1 0; min-width: 0; min-height: 50px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 5px 2px; background: none; border: 0;
+    font-size: 10px; line-height: 1.1; color: var(--ios-gray);
+  }
+  .nav-tab svg { display: block; width: 23px; height: 23px; }
+  .nav-tab .nl { white-space: nowrap; }
+  #moreBtn { display: flex; }
+  .nav button:active { background: transparent; }
+  .offline { display: none; }
+
+  /* 记一笔：改成从底部升起的 sheet，矮屏也能滚到保存按钮 */
+  .overlay { place-items: end center; padding: 0; }
+  .sheet {
+    width: 100%;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .sheet h3 { position: sticky; top: 0; background: #fff; padding-bottom: 6px; z-index: 1; }
+  .sheet .foot { position: sticky; bottom: 0; background: #fff; padding-top: 8px; }
+  .sheet .foot button { flex: 1; }
+  .seg button { min-height: 40px; }
+
+  /* 表格：固定最小宽度 + 容器横向滚动，列不被压扁 */
+  .tbl-scroll { -webkit-overflow-scrolling: touch; }
+  .tbl { min-width: 540px; }
+
+  /* 筛选栏：窄屏等宽换行，搜索框不再强制最小宽度 */
+  .toolbar input[type="search"] { min-width: 0; }
+  .toolbar select, .toolbar input[type="month"] { flex: 1 1 132px; min-width: 0; }
+
+  /* iOS 聚焦输入框时会按 16px 阈值缩放页面，这里直接对齐；顺带抬可读性 */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  [style*="font-size:11px"], [style*="font-size:12px"] { font-size: 13px !important; }
+  .card .value { font-size: 21px; }
+  .top h1 { font-size: 19px; }
+  .txn .body .t { font-size: 15px; }
+
+  /* 锁屏：安全区 + 键盘弹出时仍可滚动 */
+  .vault-screen { padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .vault-card { padding: 18px; }
+  .vault-links { justify-content: space-between; }
+  .vault-links button { padding: 8px; }
+
+  /* toast 避开底部导航与 Home Indicator */
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* 横屏矮屏：弹窗高度更紧张，进一步收紧 */
+@media (max-height: 480px) and (orientation: landscape) {
+  .sheet { max-height: calc(100dvh - 12px); }
+  .vault-screen { justify-content: flex-start; }
+}
+
+/* ================= Apple 设计语言（M10，仅移动端） =================
+ * 参考「钱包卡片 / 健康手感」设计稿，在窄屏重塑视觉与交互反馈：
+ *   · 系统色板/圆角/毛玻璃/弹簧曲线
+ *   · 余额做成深色渐变钱包卡 + 预算进度；列表做成 iOS 分组列表
+ *   · 记账弹窗做成底部 Sheet + 数字键盘 + 彩色分类 chip
+ * 约束：桌面 / Electron 外观零变化（全部规则在 max-width:760px 内）；
+ *       业务 DOM（addBtn / mAmount / mCat / data-type / .sheet）全部原样保留。
+ */
+:root {
+  --ios-blue: #007AFF; --ios-blue-d: #0066D6;
+  --ios-green: #34C759; --ios-red: #FF3B30; --ios-orange: #FF9500;
+  --ios-purple: #AF52DE; --ios-teal: #5AC8FA; --ios-indigo: #5856D6;
+  --ios-gray: #8E8E93; --ios-gray2: #AEAEB2; --ios-gray5: #E5E5EA; --ios-gray6: #F2F2F7;
+  --ios-label2: rgba(60,60,67,.6); --ios-label3: rgba(60,60,67,.3);
+  --ios-sep: rgba(60,60,67,.29);
+  --ios-spring: cubic-bezier(.34,1.56,.64,1);
+}
+
+/* 桌面隐藏的增强元素：数字键盘、分类 chip、FAB、钱包进度条 */
+.ios-keys, .ios-cats, .ios-fab, .ios-wbar, .ios-wsub { display: none; }
+
+@media (max-width: 760px) {
+  :root {
+    --bg: var(--ios-gray6);
+    --brand: var(--ios-blue);
+    --pos: var(--ios-green);
+    --neg: var(--ios-red);
+  }
+
+  /* ---- 导航大标题 + 触屏按压反馈 ---- */
+  .top { align-items: flex-end; padding-top: env(safe-area-inset-top, 0px); }
+  .top h1 { font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1.1; }
+  .top .actions { gap: 6px; }
+  .top .actions button { transition: transform .18s var(--ios-spring), background .2s; }
+  .top .actions button:active { transform: scale(.92); }
+  button.primary { background: var(--ios-blue); border-radius: 999px; padding: 9px 16px; }
+  button.ghost { border-radius: 999px; }
+
+  /* ---- 首页：深色渐变钱包卡 + 收入/支出小卡 ---- */
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; }
+  .card.kpi-balance {
+    order: -1; flex: 0 0 100%; position: relative; overflow: hidden;
+    border: 0; padding: 22px; border-radius: 22px; color: #fff;
+    background: linear-gradient(145deg, #1c1c1e 0%, #2c2c2e 60%, #3a3a3c 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 12px 32px -12px rgba(0,0,0,.5);
+  }
+  .card.kpi-balance::before {
+    content: ''; position: absolute; top: -60%; right: -20%;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,122,255,.35), transparent 70%);
+  }
+  .card.kpi-balance .label { color: rgba(255,255,255,.6); font-size: 13px; font-weight: 500; position: relative; }
+  .card.kpi-balance .value { color: #fff; font-size: 38px; letter-spacing: -1.4px; line-height: 1; margin-top: 8px; position: relative; }
+  .ios-wbar {
+    display: block; position: relative; height: 8px; margin-top: 18px;
+    background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden;
+  }
+  .ios-wbar > i {
+    display: block; height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #5AC8FA, #007AFF);
+    transition: width .7s cubic-bezier(.34,1.2,.64,1);
+  }
+  .ios-wsub {
+    display: flex; justify-content: space-between; position: relative;
+    margin-top: 12px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.55);
+  }
+  .ios-wsub b { color: #5AC8FA; font-weight: 600; }
+  .card.kpi-income, .card.kpi-expense {
+    flex: 1 1 calc(50% - 5px); min-width: 0;
+    border: 0; background: #fff; border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.1);
+  }
+  .card.kpi-income .value, .card.kpi-expense .value { font-size: 23px; letter-spacing: -.5px; margin-top: 6px; }
+  .card .label { text-transform: uppercase; letter-spacing: -.08px; }
+
+  /* ---- iOS 分组列表 ---- */
+  .panel { border: 0; background: transparent; padding: 0; margin-bottom: 0; }
+  .panel h2 {
+    font-size: 13px; font-weight: 600; color: var(--ios-label2);
+    text-transform: uppercase; letter-spacing: -.08px; padding: 0 32px; margin: 22px 0 8px;
+  }
+  .ios-group {
+    background: #fff; border-radius: 14px; margin: 0 0 0; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .ios-group .txn, .ios-group .row {
+    position: relative; padding: 11px 16px; min-height: 60px;
+    border-bottom: 0; align-items: center;
+  }
+  .ios-group .txn + .txn::before, .ios-group .row + .row::before {
+    content: ''; position: absolute; top: 0; left: 66px; right: 0;
+    height: .5px; background: var(--ios-sep);
+  }
+  .ios-group .txn:active, .ios-group .row:active { background: rgba(0,0,0,.04); }
+  .txn .dot {
+    width: 38px; height: 38px; border-radius: 11px; font-size: 18px; flex: 0 0 auto;
+    background: var(--ios-gray6); color: var(--ios-gray);
+  }
+  .txn .dot.pos { background: rgba(52,199,89,.14); color: var(--ios-green); }
+  .txn .dot.neg { background: rgba(255,59,48,.12); color: var(--ios-red); }
+  .txn .body .t { font-size: 16px; font-weight: 400; }
+  .txn .amt { font-size: 16px; }
+  .txn .x { color: var(--ios-gray2); }
+
+  /* ---- 底部导航：毛玻璃 tab bar ---- */
+  .side {
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border-top: .5px solid var(--ios-sep);
+  }
+  #nav .nav-tab { transition: color .18s; }
+  #nav .nav-tab.active { background: transparent; color: var(--ios-blue); }
+  #nav .nav-tab:active { background: transparent; transform: scale(.9); }
+  .nav-tab svg { transition: transform .2s var(--ios-spring); }
+  .nav-tab:active svg { transform: scale(.9); }
+
+  /* 「更多」弹出菜单：iOS 圆角卡片，点击外部或选中后收起 */
+  .nav-more {
+    display: none; position: absolute; right: 8px; bottom: calc(100% + 12px);
+    width: 188px; padding: 6px; z-index: 45;
+    background: rgba(255,255,255,.98);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-radius: 14px; box-shadow: 0 10px 36px rgba(0,0,0,.18);
+  }
+  .nav-more.open { display: block; animation: morePop .22s var(--ios-spring) both; }
+  @keyframes morePop {
+    from { opacity: 0; transform: translateY(8px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  .nav-more button {
+    display: flex; align-items: center; width: 100%; min-height: 44px;
+    padding: 8px 12px; border: 0; border-radius: 9px; background: none;
+    font-size: 14px; color: #000; text-align: left;
+  }
+  .nav-more button.active { color: var(--ios-blue); font-weight: 600; }
+  .nav-more button:active { background: var(--ios-gray6); }
+
+  /* ---- 记一笔：iOS 底部 Sheet ---- */
+  .overlay { background: rgba(0,0,0,.4); }
+  .sheet {
+    position: relative;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border-radius: 36px 36px 0 0;
+    padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 40px rgba(0,0,0,.15);
+    animation: iosSheetUp .42s cubic-bezier(.34,1.1,.5,1) both;
+  }
+  .sheet::before {
+    content: ''; display: block; width: 36px; height: 5px; border-radius: 3px;
+    background: var(--ios-sep); margin: 0 auto 14px;
+  }
+  .sheet h3 { font-size: 20px; font-weight: 700; letter-spacing: -.4px; padding-bottom: 8px; }
+  @keyframes iosSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+  .seg { background: rgba(118,118,128,.12); border-radius: 9px; padding: 2px; gap: 0; }
+  .seg button { border: 0; background: transparent; color: var(--ios-label2); border-radius: 7px; min-height: 40px; }
+  .seg button.on { background: #fff; color: #000; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .seg button:active { transform: scale(.96); }
+  .field label { font-weight: 500; }
+  .field input, .field select {
+    border: 1px solid transparent; border-radius: 10px; background: var(--ios-gray6);
+    padding: 11px 12px; transition: border-color .2s, background .2s;
+  }
+  .field input:focus, .field select:focus { outline: 0; border-color: var(--ios-blue); background: #fff; }
+
+  /* 金额：大数字输入，保留原生 input（测试与业务不变） */
+  .ios-amt-field input#mAmount {
+    min-height: 0; height: auto; text-align: center; border: 0; background: transparent !important;
+    font-size: 44px; font-weight: 700; letter-spacing: -1.8px;
+    font-variant-numeric: tabular-nums; padding: 6px 0 12px; color: #000;
+  }
+  .ios-amt-field input#mAmount:focus { border: 0; }
+
+  /* 彩色分类 chip：点击写回 mCat（保留原 select） */
+  .ios-cats {
+    display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ios-cats::-webkit-scrollbar { display: none; }
+  .ios-cats button {
+    flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 20px;
+    background: #fff; font-size: 14px; font-weight: 500; color: #000;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06); transition: all .2s var(--ios-spring);
+  }
+  .ios-cats button.on {
+    background: var(--ios-blue); color: #fff; transform: translateY(-1px);
+    box-shadow: 0 4px 12px -2px rgba(0,122,255,.5);
+  }
+  .ios-cats button:active { transform: scale(.95); }
+
+  /* 数字键盘：点击写回 mAmount（保留原生 input 键盘输入） */
+  .ios-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 4px; }
+  .ios-keys button {
+    height: 56px; border: 0; border-radius: 16px; background: rgba(255,255,255,.94);
+    font-size: 24px; font-weight: 500; color: #000;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: transform .1s, background .15s;
+  }
+  .ios-keys button.del { font-size: 19px; color: var(--ios-gray); }
+  .ios-keys button:active, .ios-keys button.hit {
+    transform: scale(.94); background: rgba(120,120,128,.16);
+  }
+  .ios-keys button.dot { font-size: 28px; line-height: 1; }
+
+  .sheet .foot { gap: 8px; }
+  .sheet .foot button { border-radius: 16px; min-height: 50px; }
+  .sheet .foot button.primary {
+    flex: 1; border: 0; background: var(--ios-blue); color: #fff;
+    font-size: 17px; font-weight: 600; min-height: 56px;
+    box-shadow: 0 4px 12px rgba(0,122,255,.3);
+    transition: transform .15s, background .2s;
+  }
+  .sheet .foot button.primary:active { transform: scale(.98); background: var(--ios-blue-d); }
+
+  /* 中间凸起的主操作按钮：属于 tab bar 的一员，不再悬浮遮挡内容 */
+  body.vault-ready .ios-fab {
+    display: grid; place-items: center; position: relative; top: -18px;
+    flex: 0 0 58px; width: 58px; height: 58px; border-radius: 50%; border: 0;
+    background: var(--ios-blue); color: #fff; font-size: 32px; font-weight: 300; line-height: 1;
+    box-shadow: 0 4px 12px rgba(0,122,255,.38), 0 12px 24px -6px rgba(0,122,255,.5);
+    transition: transform .25s var(--ios-spring), box-shadow .2s;
+  }
+  body.vault-ready .ios-fab:active { transform: scale(.88); box-shadow: 0 2px 8px rgba(0,122,255,.4); }
+
+  /* toast：iOS 深色胶囊 */
+  .toast {
+    background: rgba(28,28,30,.92); backdrop-filter: blur(20px);
+    border-radius: 999px; padding: 10px 18px; font-weight: 500;
+  }
+}
+
+/* 横屏矮屏：键盘改为紧凑，Sheet 仍可滚动到保存按钮 */
+@media (max-height: 480px) and (orientation: landscape) {
+  .ios-keys { gap: 6px; margin: 6px 0 2px; }
+  .ios-keys button { height: 40px; font-size: 20px; }
+  .ios-amt-field input#mAmount { font-size: 32px; padding: 2px 0 6px; }
+  .sheet::before { margin-bottom: 8px; }
+  /* 横屏 dvh 与 innerHeight 可能有 1~4px 偏差，多留余量避免底部溢出 */
+  .sheet { max-height: calc(100dvh - 20px); }
+}
+
+/* bl-* 组件接入：组件自身不带外边距，补上与手写标记一致的间距 */
+.row bl-badge { margin-inline-start: 6px; }
+.card .an-rate { margin-top: 8px; }
