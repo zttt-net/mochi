@@ -7,6 +7,25 @@
 > 它们对应仓库里的里程碑标签 `m0-baseline`、`m1-data`、`m1m2-hardening`、`m2-migrate`。
 > 0.3.0 是第一个正式版本。
 
+## [0.9.0] - 2026-11-19
+
+**版本类型：次要版本（minor）** — 数据安全性与发布工程升级。schema 仍是 v3，与 v0.8.0 的 `.blbk` 互通。
+
+### 新增
+- **自动备份**（默认关闭）：桌面写入用户选定目录，Web 用 File System Access API；
+  只保存加密 `.blbk`，口令只在内存；每 1/7 天可配，写入后与每小时各检查一次。
+- 设置页显示当前账期时区；账本时区不再写死北京时间，改为运行环境时区。
+
+### 改进
+- 首屏闪屏 + 桌面窗口立即显示；`app://` 静态资源短缓存；WASM 在锁屏可交互后 idle 预热。
+- 发布包自包含（`web/src/` 内置）、`tests/` 与 `package.json` 随包、下载文件名 ASCII 化、
+  用户校验清单只列下载件、PWA Service Worker 支持离线回落。
+- `web/vendor/README.md` 记录 sql.js 1.16.0 的来源与哈希。
+
+### 验证
+- gate 186/186；Web verify `problems=[]`、smoke 7/7；桌面 smoke 20/20；站点 smoke 4/4；
+  SW 断网与自动备份均实测通过。
+
 ## [数据安全与时区修正 / 未改版本号] - 2026-11-19
 
 - **自动备份**：设置页可开启，桌面写入用户选定目录、Web 走 File System Access API；
