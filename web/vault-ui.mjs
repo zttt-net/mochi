@@ -235,7 +235,7 @@ async function submitAction(root, resolve, selectedVault) {
     if (ui.remember) writePick(r.vaultId);   // 用户勾了「记住」就把新建的账本也记上
     current = r;
     root.innerHTML = '';
-    resolve({ ...r, adopted });
+    resolve({ ...r, adopted, passphrase: p1 });
     return;
   }
   if (ui.mode === 'rename') {
@@ -270,5 +270,5 @@ async function submitAction(root, resolve, selectedVault) {
   if (ui.remember) writePick(ui.selected);
   current = r;
   root.innerHTML = '';
-  resolve(r);
+  resolve({ ...r, passphrase: pass });
 }

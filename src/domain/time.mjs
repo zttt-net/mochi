@@ -1,5 +1,10 @@
 // 时间：存储 UTC ISO-8601（...Z）；展示与「按月分组」按本地日历日。
-export const DEFAULT_TZ = 'Asia/Shanghai';
+/** 运行环境时区：优先浏览器/Node 的 Intl 结果，失败回退 UTC。
+ *  不再写死 Asia/Shanghai；历史账本里已经存下的 tz_id 保持原值，不做迁移。 */
+export const DEFAULT_TZ = (() => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+  catch { return 'UTC'; }
+})();
 
 /** Date -> UTC ISO（带毫秒，稳定排序与哈希） */
 export function toUtcIso(date = new Date()) {

@@ -1,3 +1,4 @@
+import { DEFAULT_TZ, offsetMinutesFor } from '../domain/time.mjs';
 // 值归一：日期→UTC/本地日历日；金额→整数分；方向→IN/OUT/NEUTRAL；状态→枚举。
 const pad = (n, w = 2) => String(n).padStart(w, '0');
 
@@ -74,7 +75,7 @@ function buildDate(y, mo, d, h, mi, sec, offsetMinutes) {
 }
 
 /** 日期单元格 -> {txnDate,time,occurredAtUtc}；无法解析返回 null */
-export function parseDateCell(value, { dayFirst = false, offsetMinutes = 480 } = {}) {
+export function parseDateCell(value, { dayFirst = false, offsetMinutes = offsetMinutesFor(new Date(), DEFAULT_TZ) } = {}) {
   if (value === null || value === undefined || value === '') return null;
 
   if (value instanceof Date) {

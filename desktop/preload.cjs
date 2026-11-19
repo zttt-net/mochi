@@ -6,4 +6,6 @@ contextBridge.exposeInMainWorld('booksliteDesktop', Object.freeze({
   isDesktop: true,
   info: () => ipcRenderer.invoke('app:info'),
   openDataDir: () => ipcRenderer.invoke('app:open-data-dir'),
+  chooseBackupDir: () => ipcRenderer.invoke('app:choose-backup-dir'),
+  writeBackup: (dir, name, bytes) => ipcRenderer.invoke('app:write-backup', { dir, name, bytes }),
 }));

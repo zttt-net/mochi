@@ -2,7 +2,7 @@
 // 说明：这是 UI 预览适配器；M1 收尾会替换为 SQL.js + IndexedDB 驱动，接口保持不变。
 import { SlotStore } from '../src/db/slots.mjs';
 import { parseYuanToCents, addCents } from '../src/domain/money.mjs';
-import { localDateKey, toUtcIso, monthKey } from '../src/domain/time.mjs';
+import { localDateKey, toUtcIso, monthKey, timeFields } from '../src/domain/time.mjs';
 
 const PREFIX = 'bl.';
 const storage = {
@@ -11,7 +11,6 @@ const storage = {
   removeItem: (k) => localStorage.removeItem(PREFIX + k),
 };
 const slots = new SlotStore(storage, { schemaVersion: 1 });
-const TZ = 'Asia/Shanghai';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const nowIso = () => toUtcIso(new Date());
@@ -41,7 +40,7 @@ function seed() {
   const txn = (type, cents, from, to, catId, note, date) => ({
     id: uid(), type, amount_cents: cents,
     from_account_id: from, to_account_id: to, category_id: catId,
-    occurred_at_utc: toUtcIso(date), txn_date: localDateKey(date, TZ), tz_id: TZ, tz_offset_minutes: 480,
+    ...timeFields(date),
     note, payee: '', currency_code: 'CNY', status: 'CONFIRMED', deleted_at: null,
     created_at_utc: nowIso(), updated_at_utc: nowIso(),
   });
@@ -157,7 +156,7 @@ export function createTxn(state, input) {
   const row = {
     id: uid(), type, amount_cents: cents,
     from_account_id: null, to_account_id: null, category_id: null,
-    occurred_at_utc: toUtcIso(date), txn_date: localDateKey(date, TZ), tz_id: TZ, tz_offset_minutes: 480,
+    occurred_at_utc: toUtcIso(date), txn_date: localDateKey(date), tz_id: timeFields(date).tz_id, tz_offset_minutes: timeFields(date).tz_offset_minutes,
     note: String(input.note || '').slice(0, 200), payee: String(input.payee || '').slice(0, 100),
     currency_code: 'CNY', status: 'CONFIRMED', deleted_at: null,
     created_at_utc: nowIso(), updated_at_utc: nowIso(),
@@ -247,5 +246,5 @@ export function monthlyStats(state, month) {
 }
 
 export function currentMonth() {
-  return monthKey(localDateKey(new Date(), TZ));
+  return monthKey(localDateKey(new Date()));
 }

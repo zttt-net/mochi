@@ -6,6 +6,8 @@
 // 抽出后，测试可以用 sql.js 建真实 SQLite 直接执行这些语句，连 CHECK 约束与
 // 部分唯一索引都会被真正验证，而不是靠 mock 假装通过。
 
+import { DEFAULT_TZ, offsetMinutesFor } from '../domain/time.mjs';
+
 const ERR = (code, msg = code) => Object.assign(new Error(`${code}: ${msg}`), { code });
 
 /** 批次号：IMP-YYYYMMDDHHmmss-xxxx。now/rand 可注入，便于测试确定性 */
@@ -64,7 +66,7 @@ export function buildCommitPlan({ preview, rows, accountId, batchNo, now, id }) 
       params: [
         txnId, txnType, r.amountCents,
         inflow ? null : accountId, inflow ? accountId : null,
-        r.occurredAtUtc, r.date, 'Asia/Shanghai', r.tzOffsetMinutes ?? 480,
+        r.occurredAtUtc, r.date, DEFAULT_TZ, r.tzOffsetMinutes ?? offsetMinutesFor(new Date(r.occurredAtUtc), DEFAULT_TZ),
         r.desc || '', '', r.currency || preview.currency, now, now, r.fingerprint, batchNo,
       ],
     });

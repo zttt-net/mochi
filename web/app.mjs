@@ -11,6 +11,8 @@ import { prefs, device } from './platform.mjs';
 // bl-* 组件库：只注册自定义元素 + 注入 components.css（选择器全部带 bl- 前缀，不影响既有样式）。
 // 文案走 i18n 注入而非硬编码，t() 内部按当前语言取值，所以切语言不需要重新注入。
 import { setTranslator } from './components/index.mjs';
+import { autoBackupStatus, startAutoBackupScheduler, maybeAutoBackup, enableAutoBackup, disableAutoBackup, setAutoBackupInterval } from './auto-backup.mjs';
+import { DEFAULT_TZ } from '../src/domain/time.mjs';
 
 setTranslator((key) => t(key));
 
@@ -493,6 +495,27 @@ const views = {
           <button class="ghost" data-act="vault-switch">${t('vault.switch')}</button>
         </div>
       </div>
+      <div class="panel"><h2>${t('autoBackup.title')}</h2>
+        ${(() => {
+          const s = autoBackupStatus();
+          return `<div class="row"><span>${t('autoBackup.status')}</span><strong>${s.enabled ? t('autoBackup.enabled') : t('autoBackup.disabled')}</strong></div>
+          <div class="row"><span>${t('autoBackup.timezone')}</span><span class="muted">${esc(DEFAULT_TZ)}</span></div>
+          <div class="row"><span>${t('autoBackup.freq')}</span>
+            <select id="autoBackupFreq" ${s.enabled ? '' : 'disabled'}>
+              <option value="1" ${s.intervalDays === 1 ? 'selected' : ''}>${t('autoBackup.daily')}</option>
+              <option value="7" ${s.intervalDays === 7 ? 'selected' : ''}>${t('autoBackup.weekly')}</option>
+            </select></div>
+          ${s.destination ? `<div class="row"><span>${t('autoBackup.dest')}</span><span class="muted" style="word-break:break-all">${esc(s.destination)}</span></div>` : ''}
+          <div class="row"><span>${t('autoBackup.last')}</span><span class="muted">${s.lastAt ? new Date(s.lastAt).toLocaleString() : t('autoBackup.never')}</span></div>
+          <div class="toolbar" style="margin-top:10px">
+            ${s.enabled
+              ? `<button class="ghost" data-act="auto-backup-off">${t('autoBackup.stop')}</button>`
+              : `<button class="primary" data-act="auto-backup-on" ${s.supported ? '' : 'disabled'}>${t('autoBackup.choose')}</button>`}
+            <button class="ghost" data-act="auto-backup-now" ${s.enabled ? '' : 'disabled'}>${t('autoBackup.now')}</button>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:8px">${s.supported ? t('autoBackup.hint') : t('autoBackup.unsupported')}</div>`;
+        })()}
+      </div>
       <div class="panel"><h2>${t('settings.about')}</h2>
         <div class="row"><span>${t('settings.version')}</span><span class="muted" id="appVersion">v${APP_VERSION}</span></div>
         <div class="row"><span>${t('data.schema')}</span><span class="muted">v${store.schemaVersion} · SQLite WASM · 本地</span></div>
@@ -663,6 +686,19 @@ async function onClick(e) {
     location.hash = '#/data';
   } else if (act === 'snooze-backup') {
     prefs.set(LS_SNOOZE, String(Date.now() + 3 * 86400000));
+    route();
+  } else if (act === 'auto-backup-on') {
+    try {
+      const r = await enableAutoBackup();
+      if (r.cancelled) return;
+      toast(r.ok ? t('autoBackup.ok') : `${t('autoBackup.fail')}: ${r.error || ''}`);
+      route();
+    } catch (e) { toast(t('autoBackup.unsupported')); }
+  } else if (act === 'auto-backup-off') {
+    disableAutoBackup(); toast(t('autoBackup.disabled')); route();
+  } else if (act === 'auto-backup-now') {
+    const r = await maybeAutoBackup({ force: true });
+    toast(r.ok ? t('autoBackup.ok') : `${t('autoBackup.fail')}: ${r.error || 'skipped'}`);
     route();
   } else if (act === 'lang') {
     hideToast(); setLang(btn.dataset.lang); chrome(); route();
@@ -919,6 +955,10 @@ async function saveModal() {
 
 /* ---------------- boot ---------------- */
 
+document.addEventListener('change', (e) => {
+  if (e.target?.id === 'autoBackupFreq') { setAutoBackupInterval(e.target.value); toast(t('autoBackup.freq')); }
+});
+
 (async function boot() {
   try {
     // 账本锁屏是唯一入口：没解锁就绝不会构造数据层，也就不会读到任何账目。
@@ -932,6 +972,8 @@ async function saveModal() {
     const mode = await lock.start();
     // 启动期迁移需要写；先完成 init 再挂守卫（首启迁移幂等，后开标签通常无需迁移）
     await store.init({ vaultId: vault.vaultId, key: vault.key, lang: getLang() });
+    store.onFlush(() => { maybeAutoBackup().catch(() => {}); });
+    startAutoBackupScheduler(() => store.exportBackup(vault.passphrase));
     store.setWriteGuard(() => mode === 'single-tab-assumed' || lock.isLeader);
     applyLeaderState(lock.isLeader || mode === 'single-tab-assumed', mode);
     filters.month = store.currentMonth();

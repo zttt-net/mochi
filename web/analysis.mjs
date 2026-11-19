@@ -12,8 +12,7 @@ import { t, money, getLang } from './i18n.mjs';
 import { formatRate } from '../src/db/analysis-queries.mjs';
 import { localDateKey } from '../src/domain/time.mjs';
 
-const TZ = 'Asia/Shanghai';
-const todayKey = () => localDateKey(new Date(), TZ);
+const todayKey = () => localDateKey(new Date());
 
 const state = {
   kind: 'month',

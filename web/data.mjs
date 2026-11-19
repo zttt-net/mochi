@@ -3,7 +3,7 @@
 import { MIGRATIONS, LATEST_VERSION } from '../src/db/migrations.mjs';
 import { IdbSlotStore } from './idb-slots.mjs';
 import { parseYuanToCents, addCents } from '../src/domain/money.mjs';
-import { localDateKey, toUtcIso, monthKey } from '../src/domain/time.mjs';
+import { localDateKey, toUtcIso, monthKey, timeFields } from '../src/domain/time.mjs';
 import { createBackup, openBackup } from '../src/backup/crypto.mjs';
 import { SCHEMA_SQL } from '../src/db/schema-sql.mjs';
 import { previewStatement } from '../src/import/pipeline.mjs';
@@ -22,7 +22,6 @@ import { toXlsx } from '../src/export/xlsx-writer.mjs';
 import { ledgerTable } from '../src/export/ledger-rows.mjs';
 import { randomId as uid, sha256Hex } from './platform.mjs';
 
-const TZ = 'Asia/Shanghai';
 
 let SQL = null;
 let db = null;
@@ -87,9 +86,15 @@ function loadMirror() {
   };
 }
 
+let flushListener = null;
+/** 写入成功后通知上层（自动备份用）；不传参清掉监听。 */
+export function onFlush(fn) { flushListener = typeof fn === 'function' ? fn : null; }
+
 export async function flush() {
   const bytes = db.export();
   await slots.commit(bytes, { schemaVersion: LATEST_VERSION });
+  // 不 await：自动备份是独立后台动作，不能阻塞记账/导入的写路径。
+  if (flushListener) { try { flushListener(); } catch { /* 备份失败不影响主流程 */ } }
   return bytes.byteLength;
 }
 
@@ -259,7 +264,7 @@ export function monthlyStats(month) {
   };
 }
 export function currentMonth() {
-  return monthKey(localDateKey(new Date(), TZ));
+  return monthKey(localDateKey(new Date()));
 }
 export function counts() {
   return {
@@ -285,7 +290,7 @@ const num = (v) => Number(v ?? 0);
  * @param {{kind?:string, today?:string, from?:string, to?:string, accountId?:string}} p
  */
 export function analysisData({ kind = 'month', today, from = '', to = '', accountId = '' } = {}) {
-  const range = resolveRange({ kind, today: today || localDateKey(new Date(), TZ), from, to });
+  const range = resolveRange({ kind, today: today || localDateKey(new Date()), from, to });
   const prevRange = previousRange(range);
   const archived = archivedAccountIds();
   // 选了具体账户时归档排除无意义（活跃账户不可能同时是归档账户），但保留也不影响结果
@@ -485,7 +490,7 @@ export async function createTxn(input) {
   const row = {
     id: uid(), type, amount_cents: cents,
     from: null, to: null, cat: null, refundOf: null,
-    occurred: toUtcIso(date), txnDate: localDateKey(date, TZ),
+    occurred: toUtcIso(date), txnDate: localDateKey(date),
     note: String(input.note || '').slice(0, 200), payee: String(input.payee || '').slice(0, 100),
     now: toUtcIso(new Date()),
   };
@@ -520,8 +525,9 @@ export async function createTxn(input) {
 
   run(
     `INSERT INTO txn(id,type,amount_cents,from_account_id,to_account_id,category_id,refund_of_txn_id,occurred_at_utc,txn_date,tz_id,tz_offset_minutes,note,payee,currency_code,status,owner_id,created_at_utc,updated_at_utc)
-     VALUES(?,?,?,?,?,?,?,?,?,'Asia/Shanghai',480,?,?,'CNY','CONFIRMED','local',?,?)`,
-    [row.id, row.type, row.amount_cents, row.from, row.to, row.cat, row.refundOf, row.occurred, row.txnDate, row.note, row.payee, row.now, row.now],
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'CNY','CONFIRMED','local',?,?)`,
+    [row.id, row.type, row.amount_cents, row.from, row.to, row.cat, row.refundOf, row.occurred, row.txnDate,
+      timeFields(date).tz_id, timeFields(date).tz_offset_minutes, row.note, row.payee, row.now, row.now],
   );
   await appendOp('txn', row.id, 'CREATE', row.type);
   loadMirror();
@@ -709,10 +715,11 @@ export async function resetDemo() {
     return d;
   };
   const txn = (type, cents, from, to, catId, note, date) => {
-    const settled = localDateKey(date, TZ);
+    const settled = localDateKey(date);
     run(`INSERT INTO txn(id,type,amount_cents,from_account_id,to_account_id,category_id,occurred_at_utc,txn_date,tz_id,tz_offset_minutes,note,payee,currency_code,status,owner_id,created_at_utc,updated_at_utc)
-         VALUES(?,?,?,?,?,?,?,?,'Asia/Shanghai',480,?,'','CNY','CONFIRMED','local',?,?)`,
-      [uid(), type, cents, from, to, catId, toUtcIso(date), settled, note, now, now]);
+         VALUES(?,?,?,?,?,?,?,?,?,?,?,'','CNY','CONFIRMED','local',?,?)`,
+      [uid(), type, cents, from, to, catId, toUtcIso(date), settled,
+      timeFields(date).tz_id, timeFields(date).tz_offset_minutes, note, now, now]);
   };
   txn('EXPENSE', 3250, cash, null, lunch, '公司楼下', day(0));
   txn('EXPENSE', 400, cash, null, traffic, '地铁', day(1));

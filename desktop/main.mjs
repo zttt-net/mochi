@@ -388,6 +388,24 @@ if (!app.requestSingleInstanceLock()) {
     return { ok: !err, error: err || '' };
   });
 
+  ipcMain.handle('app:choose-backup-dir', async () => {
+    const r = await dialog.showOpenDialog(state.win ?? undefined, {
+      title: '选择自动备份文件夹',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    return r.canceled ? null : r.filePaths[0];
+  });
+
+  ipcMain.handle('app:write-backup', async (_event, { dir, name, bytes }) => {
+    // 只允许写用户明确选过的目录里的单个文件，且文件名不能带路径分隔符。
+    if (!dir || typeof dir !== 'string') throw new Error('INVALID_BACKUP_DIR');
+    if (!name || path.basename(name) !== name || !name.endsWith('.blbk')) throw new Error('INVALID_BACKUP_NAME');
+    await fsp.mkdir(dir, { recursive: true });
+    const target = path.join(dir, name);
+    await fsp.writeFile(target, Buffer.from(bytes));
+    return { ok: true, path: target };
+  });
+
   app.whenReady().then(async () => {
     ensureDirs();
     readSettings();
