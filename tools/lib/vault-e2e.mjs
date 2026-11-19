@@ -11,7 +11,7 @@ export const VAULT_PASS = 'E2E-Str0ng!Pass-2026';
 /** 页面里创建账本 + （可选）加密注入一份已有的 SQLite 字节 */
 export async function seedVault(A, { b64 = null, schemaVersion = 3, name = VAULT_NAME, pass = VAULT_PASS } = {}) {
   return A.evalx(`(async () => {
-    const reg = await import('/src/vault/registry.mjs');
+    const reg = await import('/web/src/vault/registry.mjs').catch(() => import('/src/vault/registry.mjs'));
     const { IdbSlotStore } = await import('/web/idb-slots.mjs');
     const r = await reg.createVault({ name: ${JSON.stringify(name)}, passphrase: ${JSON.stringify(pass)} });
     let injected = false;
@@ -119,8 +119,8 @@ export async function inspectStorage(A) {  return A.evalx(`(async () => {
  */
 export async function readVaultState(A, { pass = VAULT_PASS } = {}) {
   return A.evalx(`(async () => {
-    const reg = await import('/src/vault/registry.mjs');
-    const cr = await import('/src/vault/crypto.mjs');
+    const reg = await import('/web/src/vault/registry.mjs').catch(() => import('/src/vault/registry.mjs'));
+    const cr = await import('/web/src/vault/crypto.mjs').catch(() => import('/src/vault/crypto.mjs'));
     const db = await new Promise((res, rej) => {
       const r = indexedDB.open('bookslite', 1);
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
