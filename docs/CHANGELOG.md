@@ -7,11 +7,10 @@
 > 它们对应仓库里的里程碑标签 `m0-baseline`、`m1-data`、`m1m2-hardening`、`m2-migrate`。
 > 0.3.0 是第一个正式版本。
 
-## [0.8.0] - 2026-11-18
+## [0.8.0] - 2026-11-19
 
-**版本类型：次要版本（minor）** — 首个包含「统一整合版」新功能的 Web 发布版。
-品牌仍为麻薯账本（Mochi），本地库结构仍是 schema v3，**无 schema 变更**。
-`resources/downloads/` 里的 v0.7.1 桌面 exe 是更早构建，未包含本次新功能，不受此版本影响。
+**版本类型：次要版本（minor）** — 统一整合后的首个完整发布：Web、Windows 桌面与部署站点。
+品牌为麻薯账本（Mochi），本地库结构仍是 schema v3，**无 schema 变更**。
 
 ### 新增
 - 登录页账本名下拉框（多账本可选，单账本禁用并提示）
@@ -19,9 +18,11 @@
 - 口令显示 / 隐藏切换，带 `aria-pressed`
 - `bl-*` 组件库 8 个 light DOM 自定义元素 + 示例页，分析页接入进度条 / 徽标 / 空态
 - PWA manifest 与移动适配样式（来自另一模型输出，已与本分支合并去重）
+- 页面级 CSP 与 `SECURITY.md`；桌面安装包同步重建为 0.8.0
 
 ### 验证
-- `npm run gate` 186/186；统一站点真机回归 10/10；发布包冒烟通过
+- `npm run gate` 186/186；Web `verify:release` problems=[]、`smoke:release` 7/7
+- 桌面 `desktop:smoke` **20/20**；站点 `verify:site` 4/4
 
 ## [统一版本整合 / 未出包] - 2026-11-18
 
