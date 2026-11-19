@@ -525,7 +525,7 @@ export async function createTxn(input) {
 
   run(
     `INSERT INTO txn(id,type,amount_cents,from_account_id,to_account_id,category_id,refund_of_txn_id,occurred_at_utc,txn_date,tz_id,tz_offset_minutes,note,payee,currency_code,status,owner_id,created_at_utc,updated_at_utc)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'CNY','CONFIRMED','local',?,?)`,
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'CNY','CONFIRMED','local',?,?)`,
     [row.id, row.type, row.amount_cents, row.from, row.to, row.cat, row.refundOf, row.occurred, row.txnDate,
       timeFields(date).tz_id, timeFields(date).tz_offset_minutes, row.note, row.payee, row.now, row.now],
   );
