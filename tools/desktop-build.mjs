@@ -62,7 +62,7 @@ console.log(`· build-info：v${VERSION} · ${commit}${dirty ? ' (dirty)' : ''} 
 
 /* ---------- 3. 调 electron-builder ---------- */
 
-// 直接跑 cli.js 的 JS 入口：项目路径里有空格（"POEM H"），走 .cmd + shell 会被拆词
+// 直接跑 cli.js 的 JS 入口：项目路径里可能含空格，走 .cmd + shell 会被拆词
 const builderCli = join(ROOT, 'node_modules', 'electron-builder', 'cli.js');
 if (!existsSync(builderCli)) fail('没装 electron-builder，先跑 npm install');
 
