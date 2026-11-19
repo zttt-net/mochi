@@ -1,0 +1,17 @@
+<!-- 麻薯账本（Mochi）应用图标 · 唯一矢量源文件
+     1024×1024 设计画布，圆角 224（≈22%，与 Windows/macOS 图标安全区匹配）。
+     所有位图（.ico / .icns / .png）都由 tools/gen-icons.mjs 从这份文件渲染，
+     不要单独修改位图，否则各处图标会不一致。
+
+     造型：奶油底 + 麻薯团（粉）+ 叶子（绿）+ 两条白色高光。
+     小尺寸（≤32px）会自动走简化版：去掉两条细高光，只留团子与叶子。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="224" fill="#FFFBF5" />
+  <path d="M 280 640 C 280 400 600 200 744 280 C 820 320 824 560 600 680 Z" fill="#8A9A5B" />
+  <path d="M 200 600 C 200 800 400 860 512 860 C 624 860 824 800 824 600 C 824 450 680 350 512 350 C 344 350 200 450 200 600 Z" fill="#F2A0A1" />
+  <g class="detail">
+    <path d="M 300 620 C 350 560 450 540 512 540" fill="none" stroke="#FFFBF5" stroke-width="32" stroke-linecap="round" opacity="0.6" />
+    <rect x="380" y="650" width="264" height="32" rx="16" fill="#FFFBF5" opacity="0.8" />
+    <rect x="420" y="720" width="184" height="32" rx="16" fill="#FFFBF5" opacity="0.5" />
+  </g>
+</svg>
