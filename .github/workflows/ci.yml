@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*', 'm*-*']
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: install dependencies
+        run: npm ci --omit=dev
+
+      # 1) schema 与 up/down 真实性校验（真实 SQLite）
+      - name: verify schema v1 / down pair
+        run: python tools/verify_schema.py
+
+      # 2) 生成物与 .sql 一致（防止漂移）
+      - name: schema-sql up to date
+        run: node tools/gen-schema-sql.mjs --check
+
+      # 3) 版本常量与 package.json 一致（防止发版时版本号各写各的）
+      - name: version constant up to date
+        run: node tools/gen-version.mjs --check
+
+      # 4) 领域层与状态机单测
+      - name: unit tests
+        run: node --test "tests/*.test.mjs"
+
+  # 打 tag 时额外验证「发布产物本身」，而不只是源码
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: install dependencies
+        run: npm ci --omit=dev
+
+      # 构建发布包（--strict：工作区必须干净，产物才能对应到具体 commit）
+      - name: build release package
+        run: node tools/build-release.mjs --strict
+
+      # 独立校验：标准库 zipfile 逐条比对哈希与 CRC，并断言不含 db/备份/开发目录
+      - name: verify release package
+        run: python tools/verify-release.py
+
+      - name: upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochi-ledger-${{ github.ref_name }}
+          path: |
+            dist/mochi-ledger-*.zip
+            dist/SHA256SUMS.txt
+            reports/release-*.json
+          if-no-files-found: error
+
+# 说明：`node tools/check-backup.mjs --strict`（备份门禁）**不放在 CI**。
+# 它校验的是「改库前是否已备份」，而 CI 是干净检出、data/ 被 gitignore，永远不存在备份记录，
+# 放这里会让每次打 tag 必红。该门禁属于本地发布前置检查，见 README「发布前置检查」。
