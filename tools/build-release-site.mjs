@@ -4,7 +4,7 @@
 // 为什么需要这一层：build-release 产出的是 zip（给人下载/解包），desktop-build 产出的是
 // exe（给人安装），但用户说「放到服务器测试」需要的是一个打开域名就能用的站点：
 //   - 根 index.html：落地页，给出三条入口 + 安全上下文自检 + 校验和
-//   - app/         ：Web 版静态文件（web/ 与 src/ 必须同级，index.html 用 ../src/ 加载）
+//   - app/         ：自包含 Web 版（web/ 内含 web/src/，不再要求同级目录）
 //   - downloads/   ：桌面安装包 / 便携版 / Web 源码包 + 各自的校验清单
 //
 // 脚本会先核对 exe 与桌面校验清单的哈希一致，避免站点上挂着过期的校验和。
@@ -23,8 +23,8 @@ const WEB_ZIP = join(ROOT, 'dist', `${name}-${version}.zip`);
 const WEB_SUMS = join(ROOT, 'dist', `SHA256SUMS-${version}.txt`);
 const DESK_DIR = join(ROOT, 'dist-desktop', `v${version}`);
 const DESK_SUMS = join(DESK_DIR, `SHA256SUMS-desktop-${version}.txt`);
-const SETUP = join(DESK_DIR, `麻薯账本-Setup-${version}-x64.exe`);
-const PORTABLE = join(DESK_DIR, `麻薯账本-${version}-x64.exe`);
+const SETUP = join(DESK_DIR, `mochi-ledger-Setup-${version}-x64.exe`);
+const PORTABLE = join(DESK_DIR, `mochi-ledger-${version}-x64.exe`);
 const ICON_SVG = join(ROOT, 'assets', 'icon.svg');
 const COPYRIGHT = join(ROOT, 'docs', 'COPYRIGHT.md');
 const PRIVACY = join(ROOT, 'docs', 'PRIVACY.md');
@@ -59,8 +59,8 @@ const sumOf = (text, base) => {
 };
 const webSumsText = readFileSync(WEB_SUMS, 'utf8');
 const webZipName = `${name}-${version}.zip`;
-const setupName = `麻薯账本-Setup-${version}-x64.exe`;
-const portableName = `麻薯账本-${version}-x64.exe`;
+const setupName = `mochi-ledger-Setup-${version}-x64.exe`;
+const portableName = `mochi-ledger-${version}-x64.exe`;
 const hashes = {
   webZip: sumOf(webSumsText, webZipName),
   setup: sumOf(deskSumsText, setupName),
@@ -71,12 +71,20 @@ const hashes = {
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, 'downloads'), { recursive: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
-cpSync(WEB_DIR, join(OUT, 'app'), { recursive: true });      // Web 版：web/ 与 src/ 保持同级
+cpSync(join(WEB_DIR, 'web'), join(OUT, 'app', 'web'), { recursive: true }); // web/ 已自带 web/src/，拖走即用
+cpSync(join(WEB_DIR, 'tests'), join(OUT, 'app', 'tests'), { recursive: true }); // 随包测试
+cpSync(join(WEB_DIR, 'RELEASE.json'), join(OUT, 'app', 'RELEASE.json'));
 cpSync(SETUP, join(OUT, 'downloads', setupName));
 cpSync(PORTABLE, join(OUT, 'downloads', portableName));
 cpSync(WEB_ZIP, join(OUT, 'downloads', webZipName));
 cpSync(DESK_SUMS, join(OUT, 'downloads', `SHA256SUMS-desktop-${version}.txt`));
 cpSync(WEB_SUMS, join(OUT, 'downloads', `SHA256SUMS-web-${version}.txt`));
+// 用户真正下载的是这三个文件；另出一份只含它们的清单，避免受众错位。
+writeFileSync(join(OUT, 'downloads', `SHA256SUMS-downloads-${version}.txt`), [
+  `${hashes.webZip}  ${webZipName}`,
+  `${hashes.setup}  ${setupName}`,
+  `${hashes.portable}  ${portableName}`,
+].join('\n') + '\n');
 cpSync(ICON_SVG, join(OUT, 'assets', 'icon.svg'));
 cpSync(COPYRIGHT, join(OUT, 'COPYRIGHT.md'));   // 法律文件放站点根目录，便于用户提供入口
 cpSync(PRIVACY, join(OUT, 'PRIVACY.md'));
@@ -163,8 +171,8 @@ const html = `<!doctype html>
       <span>Web 源码包</span><code>${hashes.webZip}</code>
     </div>
     <p style="color:var(--muted);font-size:13px;margin:12px 0 0">
-      下载后在文件所在目录执行 <code>sha256sum -c SHA256SUMS-desktop-${version}.txt</code>（Web 包用
-      <code>SHA256SUMS-web-${version}.txt</code>）。清单随包放在 <code>downloads/</code>。
+      下载后在文件所在目录执行 <code>sha256sum -c SHA256SUMS-downloads-${version}.txt</code>。
+      该清单只列上面三个下载件，随包放在 <code>downloads/</code>；开发用清单另外保留。
     </p>
   </details>
 
@@ -203,12 +211,10 @@ const deploy = `# 麻薯账本（Mochi）v${version} · 服务器部署说明
 |---|---|
 | \`/index.html\` | 落地页（三条入口 + 环境自检 + 校验和） |
 | \`/app/web/index.html\` | **在线版入口** |
-| \`/app/src/\` | 在线版依赖的源码（与 web/ 同级，缺了就白屏） |
-| \`/downloads/*.exe\` | 桌面安装包 / 便携版 |
-| \`/downloads/SHA256SUMS-*.txt\` | 校验清单 |
-
-> ⚠️ \`app/web/\` 与 \`app/src/\` **必须保持同级**：index.html 用 \`../src/...\` 加载模块。
-> 只上传 \`app/web/\` 会导致应用起不来。
+| \`/app/web/\` | **自包含在线版**（源码已并入 \`app/web/src/\`，拖走即用） |
+| \`/app/tests/\` | 随包单元测试与脱敏夹具 |
+| \`/downloads/*.exe\` | 桌面安装包 / 便携版（ASCII 文件名） |
+| \`/downloads/SHA256SUMS-downloads-*.txt\` | 用户下载件校验清单 |
 
 ## 二、HTTPS 是硬要求（最重要）
 
@@ -270,8 +276,10 @@ Python \`http.server\` 对 \`.mjs\` 可能返回 \`application/octet-stream\`；
 
 \`\`\`bash
 cd downloads
-sha256sum -c SHA256SUMS-desktop-${version}.txt   # exe（清单里 win-unpacked/ 那几行可忽略）
-sha256sum -c SHA256SUMS-web-${version}.txt       # Web 源码包
+sha256sum -c SHA256SUMS-downloads-${version}.txt   # 用户下载件（exe + Web zip）
+# 下面两份是开发用清单，列的是包内逐文件，用户通常不需要
+sha256sum -c SHA256SUMS-desktop-${version}.txt
+sha256sum -c SHA256SUMS-web-${version}.txt
 \`\`\`
 
 ## 六、重新生成
@@ -286,7 +294,7 @@ writeFileSync(join(OUT, 'README-DEPLOY.md'), deploy);
 
 /* ---------- 自检 ---------- */
 const required = ['index.html', 'README-DEPLOY.md', 'COPYRIGHT.md', 'PRIVACY.md',
-  'app/web/index.html', 'app/src/app-version.mjs',
+  'app/web/index.html', 'app/web/src/app-version.mjs', 'app/web/sw.js', 'app/tests/README.md',
   'assets/icon.svg', `downloads/${setupName}`, `downloads/${portableName}`, `downloads/${webZipName}`];
 for (const rel of required) {
   if (!existsSync(join(OUT, rel))) fail(`组装后缺少 ${rel}`);

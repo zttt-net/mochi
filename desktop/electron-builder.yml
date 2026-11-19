@@ -73,7 +73,7 @@ win:
   requestedExecutionLevel: asInvoker
 
 nsis:
-  artifactName: 麻薯账本-Setup-${version}-x64.${ext}
+  artifactName: mochi-ledger-Setup-${version}-x64.${ext}
   oneClick: false                      # 走向导，允许改安装目录
   perMachine: false                    # 按用户安装，不写 Program Files、不请求 UAC
   allowElevation: false
@@ -89,7 +89,7 @@ nsis:
   menuCategory: false
 
 portable:
-  artifactName: 麻薯账本-${version}-x64.${ext}
+  artifactName: mochi-ledger-${version}-x64.${ext}
 
 mac:
   icon: desktop/resources/icon.icns

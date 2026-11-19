@@ -2,7 +2,7 @@
 // 发布构建：把「运行期真正需要的文件」打成可分发的 zip + 目录 + 校验清单。
 //
 // 这个项目是零构建的（原生 ESM，无打包器），所以"构建"不是编译，而是：
-//   1) 只挑运行期文件（web/ 与 src/ 必须保持同级，因为 index.html 用 ../src/... 加载源码）
+//   1) 只挑运行期文件；发布包里源码并入 web/src/，web/ 目录拖走即可独立运行（不再依赖同级 src/）
 //   2) 逐文件 SHA-256，产出可复核的清单
 //   3) 用自研 ZIP（store）打包，零第三方依赖
 //
@@ -24,8 +24,8 @@ const PKG_DIR = join(DIST, `${NAME}-${VERSION}`);
 const ZIP_PATH = join(DIST, `${NAME}-${VERSION}.zip`);
 
 // 运行期目录 + 说明文档；顺序即打包顺序（清单可复现）
-const INCLUDE_DIRS = ['web', 'src', 'docs'];
-const INCLUDE_FILES = ['README.md', 'CHANGELOG.md', 'LICENSE'];
+const INCLUDE_DIRS = ['web', 'src', 'docs', 'tests'];
+const INCLUDE_FILES = ['README.md', 'CHANGELOG.md', 'LICENSE', 'package.json'];
 const SKIP_NAMES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -45,16 +45,22 @@ function collect() {
   for (const d of INCLUDE_DIRS) {
     const abs = join(ROOT, d);
     if (!existsSync(abs)) continue;
-    for (const f of walk(abs)) files.push(f);
+    for (const f of walk(abs)) {
+      // 发布产物自包含：源码放到 web/src/，web/index.html 不再依赖外部同级 src/。
+      // 只改发布包内的路径，不碰工作区源码，开发时仍是 web/ 与 src/ 同级。
+      const rel = relative(ROOT, f).split('\\').join('/');
+      const outPath = d === 'src' ? `web/src/${rel.slice(4)}` : rel;
+      files.push({ abs: f, outPath });
+    }
   }
   for (const f of INCLUDE_FILES) {
     const abs = join(ROOT, f);
     if (!existsSync(abs)) throw new Error(`缺少必需文件：${f}`);
-    files.push(abs);
+    files.push({ abs, outPath: f });
   }
   // 统一成 posix 相对路径并排序，保证多次构建清单一致
   return files
-    .map((abs) => ({ abs, path: relative(ROOT, abs).split('\\').join('/') }))
+    .map(({ abs, outPath }) => ({ abs, path: outPath }))
     .sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
@@ -88,7 +94,12 @@ const manifestFiles = [];
 let totalBytes = 0;
 
 for (const { abs, path } of collect()) {
-  const data = readFileSync(abs);
+  let data = readFileSync(abs);
+  // web/ 根目录里的模块原来用 ../src/ 引用核心层；发布包里核心层已搬进 web/src/。
+  if (path.startsWith('web/') && !path.startsWith('web/src/') && path.endsWith('.mjs')) {
+    const text = data.toString('utf8');
+    if (text.includes('../src/')) data = Buffer.from(text.split('../src/').join('./src/'), 'utf8');
+  }
   const out = join(PKG_DIR, path.split('/').join('\\'));
   mkdirSync(dirname(out), { recursive: true });
   copyFileSync(abs, out);

@@ -86,9 +86,10 @@ def main() -> int:
     # 关键运行期文件必须存在（防止误加忽略规则导致漏打）
     required = [
         "web/index.html", "web/app.mjs", "web/data.mjs", "web/vendor/sql-wasm.js",
-        "web/vendor/sql-wasm.wasm", "src/app-version.mjs", "src/db/schema-sql.mjs",
-        "src/import/pipeline.mjs", "src/export/xlsx-writer.mjs", "src/zip/zip-store.mjs",
-        "LICENSE", "README.md", "CHANGELOG.md",
+        "web/vendor/sql-wasm.wasm", "web/src/app-version.mjs", "web/src/db/schema-sql.mjs",
+        "web/src/import/pipeline.mjs", "web/src/export/xlsx-writer.mjs", "web/src/zip/zip-store.mjs",
+        "web/sw.js", "tests/vault.test.mjs", "tests/README.md",
+        "LICENSE", "README.md", "CHANGELOG.md", "package.json",
     ]
     with zipfile.ZipFile(zp) as z:
         names = set(z.namelist())
@@ -99,7 +100,7 @@ def main() -> int:
     # 产物里绝不能出现数据库、备份、密钥、开发目录——发布包是要分发给别人打开的
     forbidden_suffix = (".db", ".db-journal", ".db-wal", ".db-shm", ".sqlite", ".sqlite3",
                         ".blbk", ".enc", ".totp_key")
-    forbidden_prefix = ("data/", "node_modules/", "archive/", "tests/", "tools/", "reports/", ".tmp/")
+    forbidden_prefix = ("data/", "node_modules/", "archive/", "tools/", "reports/", ".tmp/")
     for n in sorted(names):
         if n.endswith(forbidden_suffix):
             problems.append(f"产物含敏感/本地文件：{n}")

@@ -16,6 +16,13 @@ setTranslator((key) => t(key));
 
 // 只暴露预热入口；真正调用推迟到锁屏可交互后，避免 WASM 与 40 个模块抢首屏带宽。
 window.__mochiPrewarmSql = () => store.prewarmSql?.();
+
+// PWA：仅 http(s) 下注册 Service Worker；桌面 app:// 由 Electron 自己的协议层处理缓存。
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('./sw.js', import.meta.url)).catch(() => {});
+  }, { once: true });
+}
 setTimeout(() => document.getElementById('bootSplash')?.classList.add('is-hidden'), 8000);
 
 
