@@ -7,6 +7,15 @@
 > 它们对应仓库里的里程碑标签 `m0-baseline`、`m1-data`、`m1m2-hardening`、`m2-migrate`。
 > 0.3.0 是第一个正式版本。
 
+## [发布工程修正 / 未改版本号] - 2026-11-19
+
+- Web 发布包改为**自包含**：核心源码并入 `web/src/`，模块引用改写为 `./src/`，不再要求 `web/` 与 `src/` 同级。
+- 发布包随附 `tests/` 与测试说明；`package.json` 一并入包，`node --test tests/*.test.mjs` 可复跑 186 项单测。
+- 桌面与站点下载文件名改为 ASCII（`mochi-ledger-*`），中文只作为页面显示文本。
+- 新增 `SHA256SUMS-downloads-<ver>.txt`，只列用户真正下载的安装包/便携版/Web 包；落地页与部署说明改用它。
+- Web 版注册 Service Worker，缓存静态资源并提供离线回落；桌面 `app://` 不注册。
+- `web/vendor/README.md` 记录 sql.js 1.16.0 的来源、许可与两个构建产物的 sha256。
+
 ## [0.8.0] - 2026-11-19
 
 **版本类型：次要版本（minor）** — 统一整合后的首个完整发布：Web、Windows 桌面与部署站点。

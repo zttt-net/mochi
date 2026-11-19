@@ -102,7 +102,8 @@ for (const { abs, path } of collect()) {
   }
   const out = join(PKG_DIR, path.split('/').join('\\'));
   mkdirSync(dirname(out), { recursive: true });
-  copyFileSync(abs, out);
+  // 写入改写后的内容（不能 copyFileSync 原文件，否则包内文件与清单哈希不一致）
+  writeFileSync(out, data);
   const hash = sha256(data);
   entries.push({ name: path, data: new Uint8Array(data) });
   manifestFiles.push({ path, bytes: data.length, sha256: hash });
