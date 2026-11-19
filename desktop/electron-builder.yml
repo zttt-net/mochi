@@ -43,6 +43,17 @@ files:
   # 运行期用的是 web/vendor/ 里那份 sql.js 产物（本地打包、不走 CDN），
   # npm 树里的 sql.js 只服务于测试，整棵 node_modules 都不进包。
   - "!node_modules/**/*"
+  # 开发/测试临时目录绝不能进包：.tmp 里有 Chrome profile，测试运行时会持续增删文件，
+  # 被打包器扫到会报 ENOENT（甚至像本次一样卡住 packaging）。
+  - "!**/.tmp/**/*"
+  - "!.git/**/*"
+  - "!dist/**/*"
+  - "!dist-desktop/**/*"
+  - "!dist-release/**/*"
+  - "!reports/**/*"
+  - "!tests/**/*"
+  - "!tools/**/*"
+  - "!archive/**/*"
 
 extraMetadata:
   main: desktop/main.mjs
