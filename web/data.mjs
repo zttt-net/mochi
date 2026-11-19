@@ -99,9 +99,25 @@ export async function flush() {
  * 未解锁时构造 IdbSlotStore 会抛 VAULT_LOCKED，不会退化成明文库。
  * 之后所有写路径（记账/导入/导出批次/迁移/恢复）都经 flush -> slots.commit 自动加密。
  */
+/**
+ * 预热 SQL.js WASM：在锁屏等待用户输入口令时就开始抓取/编译 wasm。
+ * 不碰任何账本数据、不构造 store，因此不影响「未解锁就不能读账目」的安全边界。
+ * 重复调用返回同一个 Promise；失败时清空以便 init() 再试一次。
+ */
+let SQL_PREWARM = null;
+export function prewarmSql() {
+  if (SQL_PREWARM) return SQL_PREWARM;
+  if (typeof window === 'undefined' || !window.initSqlJs) return null;
+  SQL_PREWARM = window.initSqlJs({ locateFile: (f) => new URL(`./vendor/${f}`, import.meta.url).href });
+  SQL_PREWARM.catch(() => { SQL_PREWARM = null; });
+  return SQL_PREWARM;
+}
+
 export async function init({ vaultId, key, lang = 'zh' } = {}) {
   if (!window.initSqlJs) throw new Error('SQLJS_NOT_LOADED');
-  SQL = await window.initSqlJs({ locateFile: (f) => new URL(`./vendor/${f}`, import.meta.url).href });
+  SQL = SQL_PREWARM
+    ? await SQL_PREWARM
+    : await window.initSqlJs({ locateFile: (f) => new URL(`./vendor/${f}`, import.meta.url).href });
   slots = new IdbSlotStore({ vaultId, key });
 
   let loaded = false;

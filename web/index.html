@@ -4,6 +4,18 @@
   <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <style>
+    /* 首屏闪屏：内联到 HTML，避免等 styles.css + 40 个模块；锁屏就绪后由 vault-ui.mjs 移除 */
+    #bootSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FFFBF5;color:#232a36;font:14px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+    #bootSplash.is-hidden{display:none}
+    #bootSplash .bs-mark{width:72px;height:72px;border-radius:20px;background:#8A9A5B;color:#FFFBF5;display:grid;place-items:center;font-size:34px;font-weight:700;box-shadow:0 6px 20px rgba(138,154,91,.25)}
+    #bootSplash .bs-name{font-size:18px;font-weight:600;letter-spacing:.3px}
+    #bootSplash .bs-spin{width:22px;height:22px;border:2px solid #e6e9ef;border-top-color:#F2A0A1;border-radius:50%;animation:bs-rotate .8s linear infinite}
+    #bootSplash .bs-hint{color:#6b7280;font-size:12px}
+    @keyframes bs-rotate{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){#bootSplash .bs-spin{animation:none}}
+  </style>
+
   <title>麻薯账本（Mochi）</title>
   <!-- PWA / 手机：统一品牌色与独立窗口；manifest 走同源静态文件，桌面 app:// 下忽略即可 -->
   <meta name="theme-color" content="#FFFBF5" />
@@ -20,6 +32,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
 </head>
 <body>
+  <div id="bootSplash" role="status" aria-live="polite">
+    <div class="bs-mark" aria-hidden="true">¥</div>
+    <div class="bs-name">麻薯账本</div>
+    <div class="bs-spin" aria-hidden="true"></div>
+    <div class="bs-hint">正在准备本地账本…</div>
+  </div>
   <div class="app">
     <aside class="side">
       <div class="brand">

@@ -14,6 +14,11 @@ import { setTranslator } from './components/index.mjs';
 
 setTranslator((key) => t(key));
 
+// 只暴露预热入口；真正调用推迟到锁屏可交互后，避免 WASM 与 40 个模块抢首屏带宽。
+window.__mochiPrewarmSql = () => store.prewarmSql?.();
+setTimeout(() => document.getElementById('bootSplash')?.classList.add('is-hidden'), 8000);
+
+
 const ROUTES = ['dashboard', 'cash', 'analysis', 'reports', 'master', 'data', 'settings', 'search'];
 const filters = { month: null, accountId: '', categoryId: '', q: '' };
 let draft = null;

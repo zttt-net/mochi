@@ -152,6 +152,14 @@ async function render(root, resolve) {
       </div>
       <div class="vault-foot">${t('vault.localOnly')}</div>
     </div>`;
+  // 锁屏已可交互：移除首屏闪屏（纯 CSS，首帧立即可见，不必等 47 个模块加载完）
+  document.getElementById('bootSplash')?.classList.add('is-hidden');
+  // 锁屏可交互后再预热 WASM：与用户输入口令并行，不与首屏模块加载抢占带宽。
+  const prewarm = window.__mochiPrewarmSql;
+  if (prewarm) {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(prewarm, { timeout: 1200 });
+    else setTimeout(prewarm, 0);
+  }
 
   const clearMsg = () => { ui.error = ''; ui.info = ''; };
   // 下拉切换账本：重新渲染（口令框清空是正确的——换了账本就要换口令），并同步「记住」的落盘值

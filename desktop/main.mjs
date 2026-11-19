@@ -158,7 +158,7 @@ function createWindow() {
     ...bounds,
     minWidth: 900,
     minHeight: 620,
-    show: false,
+    show: true,
     backgroundColor: '#f6f8fb',
     title: PRODUCT_NAME,
     // Windows 的任务栏/标题栏图标来自 exe 内嵌资源（electron-builder 用 icon.ico 注入），
@@ -177,10 +177,10 @@ function createWindow() {
   });
   state.win = win;
 
-  win.once('ready-to-show', () => {
-    if (state.settings.window?.maximized) win.maximize();
-    win.show();
-  });
+  // 立即显示窗口：首屏闪屏已内联在 index.html，不必等 47 个模块 load 完再 show。
+  // 否则用户会先看到约 0.4–0.7s 的空白/延迟，感知上像"卡住了"。
+  if (state.settings.window?.maximized) win.maximize();
+  win.show();
   win.on('resize', () => persistBounds(win));
   win.on('move', () => persistBounds(win));
   win.on('close', () => persistBounds(win));

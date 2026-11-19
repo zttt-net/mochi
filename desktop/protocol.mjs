@@ -112,13 +112,15 @@ export function installProtocolHandler({ root }) {
     }
 
     const type = MIME.get(path.extname(abs).toLowerCase()) ?? 'application/octet-stream';
+    const isEntry = rel === 'web/index.html' || rel === 'index.html';
     const headers = {
       'content-type': type,
       'content-length': String(data.byteLength),
       'content-security-policy': CSP,
       'x-content-type-options': 'nosniff',
-      // 桌面版从本地磁盘读，没有协商缓存的意义；关掉避免升级后拿到旧资源
-      'cache-control': 'no-store',
+      // 入口 HTML 必须每次最新；其余静态资源允许短缓存，避免每次启动都重新读 47 个文件。
+      // 5 分钟上限同时限制了升级后拿到旧资源的窗口；CSP 仍逐响应下发，不受缓存影响。
+      'cache-control': isEntry ? 'no-store' : 'public, max-age=300',
     };
     return new Response(request.method === 'HEAD' ? null : data, { status: 200, headers });
   });
