@@ -8,11 +8,11 @@
 
 | 产物 | 文件 | 大小 | SHA256（前 16 位） |
 |---|---|---|---|
-| Web 源码包 | `mochi-ledger-web-0.8.0.zip` | 1,547,090 B | `78b1e28a32bd0754` |
-| 桌面安装包 | `mochi-ledger-desktop-0.8.0/麻薯账本-Setup-0.8.0-x64.exe` | 77 MB | 见 `SHA256SUMS-desktop-0.8.0.txt` |
-| 桌面便携版 | `mochi-ledger-desktop-0.8.0/麻薯账本-0.8.0-x64.exe` | 71 MB | 见 `SHA256SUMS-desktop-0.8.0.txt` |
-| 部署站点包 | `mochi-ledger-site-0.8.0.zip` | 156,701,831 B | `9449ebe8b57ac5ba` |
-| 源码归档 | `mochi-ledger-source-0.8.0.zip` | 1,041,383 B | `a72c3437d8bfe9b0` |
+| Web 源码包 | `mochi-ledger-web-0.8.0.zip` | 1549515 B | `3469f4e78aa538f` |
+| 桌面安装包 | `mochi-ledger-desktop-0.8.0/麻薯账本-Setup-0.8.0-x64.exe` | 77 MB | `beb93490c9b3c807` |
+| 桌面便携版 | `mochi-ledger-desktop-0.8.0/麻薯账本-0.8.0-x64.exe` | 71 MB | `0efaa3be2447668` |
+| 部署站点包 | `mochi-ledger-site-0.8.0.zip` | 156,715,899 B | `36143ab8c878b7b0` |
+| 源码归档 | `mochi-ledger-source-0.8.0.zip` | 1042963 B | `b634845a4c95ec63` |
 
 ## 新增
 - 登录页账本名下拉框；单账本时禁用并提示。
