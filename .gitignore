@@ -60,3 +60,14 @@ mochi-ledger-site-*.zip
 
 # 源码归档（由 git ls-files 打包，可复现，不入库）
 mochi-ledger-source-*.zip
+
+# 上游只读基线（含第三方代码与本地路径，保留在本机 ../archive-baseline，不随仓库发布）
+archive/
+
+# 本地验证报告（含本机绝对路径，发布仓库不收录）
+reports/
+
+# 账本备份与导出（绝不入库）
+*.blbk
+*.csv
+*.xlsx
