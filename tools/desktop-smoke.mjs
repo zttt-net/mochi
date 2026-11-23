@@ -69,11 +69,11 @@ function killTree(proc) {
 }
 
 function packagedExe(dir) {
-  for (const name of ['麻薯账本.exe', 'electron.exe', '麻薯账本']) {
+  for (const name of ['mochi-ledger.exe', '麻薯账本.exe', 'electron.exe', 'mochi-ledger', '麻薯账本']) {
     const p = join(dir, name);
     if (existsSync(p)) return p;
   }
-  fail(`APP_DIR 里没找到可执行文件：${dir}（期望 麻薯账本.exe）`);
+  fail(`APP_DIR 里没找到可执行文件：${dir}（期望 mochi-ledger.exe 或 麻薯账本.exe）`);
 }
 
 async function launch({ userData, appDir = null }) {
@@ -122,8 +122,11 @@ async function waitFile(dir, ext, sinceMs, timeoutMs = 8000) {
 
 const appDir = process.env.APP_DIR ? resolve(process.env.APP_DIR) : null;
 if (appDir) {
-  const exe = process.platform === 'win32' ? join(appDir, '麻薯账本.exe') : join(appDir, '麻薯账本');
-  if (!existsSync(exe) && !existsSync(join(appDir, 'electron.exe'))) {
+  const names = process.platform === 'win32'
+    ? ['mochi-ledger.exe', '麻薯账本.exe', 'electron.exe']
+    : ['mochi-ledger', '麻薯账本', 'electron'];
+  const exe = names.map((n) => join(appDir, n)).find((p) => existsSync(p));
+  if (!exe) {
     console.error(`APP_DIR 里没找到可执行文件：${appDir}`);
     process.exit(2);
   }
@@ -246,9 +249,9 @@ try {
     if (o.require !== 'undefined' || o.process !== 'undefined' || o.module !== 'undefined' || o.electron !== 'undefined') fail(r);
     return 'require/process/module/electron 均不存在';
   });
-  await check('preload 只暴露两个方法', async () => {
+  await check('preload 只暴露白名单方法', async () => {
     const keys = await A.evalx('Object.keys(window.booksliteDesktop || {}).sort().join(",")');
-    if (keys !== 'info,isDesktop,openDataDir') fail(`实际暴露：${keys}`);
+    if (keys !== 'chooseBackupDir,info,isDesktop,openDataDir,writeBackup') fail(`实际暴露：${keys}`);
     const info = await A.evalx('window.booksliteDesktop.info().then(i => JSON.stringify({ v: i.version, p: i.packaged, d: !!i.dataDir }))');
     return `${keys} · ${info}`;
   });
