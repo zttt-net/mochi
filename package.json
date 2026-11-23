@@ -1,6 +1,6 @@
 {
   "name": "mochi-ledger",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "versionType": "minor",
   "private": true,
   "type": "module",
@@ -38,6 +38,7 @@
     "icons": "node tools/gen-icons.mjs",
     "release:site": "node tools/build-release-site.mjs",
     "verify:site": "node tools/site-smoke.mjs",
+    "verify:accounts": "node tools/account-switch-verify.mjs",
     "verify:mobile": "node tools/mobile-smoke.mjs",
     "verify:apple": "node tools/apple-ui-smoke.mjs"
   },

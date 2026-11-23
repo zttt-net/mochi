@@ -8,6 +8,7 @@
 import { t, errText } from './i18n.mjs';
 import * as reg from '../src/vault/registry.mjs';
 import { passphraseStrength } from '../src/vault/crypto.mjs';
+import { takePendingAccountAction } from './local-account-ui.mjs';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s) => document.querySelector(s);
@@ -42,7 +43,16 @@ export const rememberedVaultId = () => readPick()?.id ?? null;
 export function requireVault() {
   const root = $('#vaultRoot');
   if (!root) return Promise.reject(new Error('VAULT_ROOT_MISSING'));
-  return new Promise((resolve) => { render(root, resolve); });
+  return new Promise((resolve) => {
+    const pending = takePendingAccountAction();
+    if (pending.mode === 'create') ui.mode = 'create';
+    if (pending.target) {
+      ui.selected = pending.target;
+      // 跳过「记住账本」的首次选中，否则它会把刚点的切换目标覆盖掉。
+      ui.inited = true;
+    }
+    render(root, resolve);
+  });
 }
 
 async function render(root, resolve) {

@@ -6,6 +6,10 @@ const DICT = {
   zh: {
     'app.title': '麻薯账本',
     'app.sub': '数据只存本机 · 离线可用',
+    'nav.accounts': '账套', 'accounts.title': '账套管理', 'accounts.account': '当前账号',
+    'accounts.current': '当前账套', 'accounts.switch': '切换', 'accounts.create': '新建账套',
+    'accounts.hint': '账套名称仅在本页显示；窗口标题、诊断信息与外部文件名不会出现账套名。切换账套需重新输入口令。',
+    'accounts.switchConfirm': '切换后需要重新输入目标账套的口令，继续？', 'accounts.noVault': '暂无账套',
     'nav.dashboard': '首页', 'nav.cash': '账单', 'nav.analysis': '分析', 'nav.reports': '统计',
     'nav.master': '账户分类', 'nav.data': '数据', 'nav.settings': '设置', 'nav.search': '搜索',
     'btn.add': '记一笔', 'btn.save': '保存', 'btn.cancel': '取消', 'btn.delete': '删除', 'btn.lang': 'EN',

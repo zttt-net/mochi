@@ -7,6 +7,7 @@ import { APP_VERSION } from '../src/app-version.mjs';
 import { localDateKey } from '../src/domain/time.mjs';
 import { analysisView, bindAnalysis, resetAnalysisState } from './analysis.mjs';
 import { requireVault, currentVault, lockVault } from './vault-ui.mjs';
+import { accountViews, requestVaultSwitch, requestVaultCreate } from './local-account-ui.mjs';
 import { prefs, device } from './platform.mjs';
 // bl-* 组件库：只注册自定义元素 + 注入 components.css（选择器全部带 bl- 前缀，不影响既有样式）。
 // 文案走 i18n 注入而非硬编码，t() 内部按当前语言取值，所以切语言不需要重新注入。
@@ -28,7 +29,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 setTimeout(() => document.getElementById('bootSplash')?.classList.add('is-hidden'), 8000);
 
 
-const ROUTES = ['dashboard', 'cash', 'analysis', 'reports', 'master', 'data', 'settings', 'search'];
+const ROUTES = ['dashboard', 'cash', 'analysis', 'reports', 'master', 'data', 'settings', 'search', 'accounts'];
 const filters = { month: null, accountId: '', categoryId: '', q: '' };
 let draft = null;
 let lock = null;
@@ -122,7 +123,7 @@ function chrome() {
   if (moreLabel) moreLabel.textContent = getLang() === 'zh' ? '更多' : 'More';
 }
 
-function route() {
+async function route() {
   const raw = (location.hash || '#/dashboard').replace(/^#\//, '');
   const name = ROUTES.includes(raw) ? raw : 'dashboard';
   if (name !== 'analysis') resetAnalysisState();
@@ -141,7 +142,7 @@ function route() {
   const moreBtn = document.getElementById('moreBtn');
   if (moreBtn) moreBtn.classList.toggle('active', !activeBtn);
   closeMore();
-  $('#view').innerHTML = views[name]();
+  $('#view').innerHTML = await views[name]();
   bindView(name);
 }
 
@@ -480,6 +481,29 @@ const views = {
         <div class="muted" style="font-size:12px;margin-top:8px">${t('data.backupHint')}</div>
       </div>`;  },
 
+  async accounts() {
+    const active = currentVault()?.id || '';
+    const { internal, external } = await accountViews(active);
+    // 每次进入账套页刷新外部快照；它仍只含不透明 ref 与数量。
+    window.__mochiAccountExternal = external;
+    const rows = internal.vaults.map((v) => `
+      <div class="row" style="align-items:center;gap:10px">
+        <div style="flex:1;min-width:0">
+          <strong>${esc(v.name)}</strong>${v.active ? ' <span class="badge">当前</span>' : ''}
+          <div class="muted" style="font-size:12px">${esc(v.ref)} · ${esc(v.createdAtUtc.slice(0, 10))}</div>
+        </div>
+        ${v.active ? '' : `<button class="ghost" data-act="account-switch" data-id="${esc(v.id)}">${t('accounts.switch')}</button>`}
+      </div>`).join('');
+    return `<div class="panel"><h2>${t('accounts.title')}</h2>
+      <div class="row"><span>${t('accounts.account')}</span><strong>${esc(internal.account.internalName)}</strong></div>
+      <div class="muted" style="font-size:12px;margin:8px 0">${t('accounts.hint')}</div>
+      ${rows || `<div class="empty">${t('accounts.noVault')}</div>`}
+      <div class="toolbar" style="margin-top:12px">
+        <button class="primary" data-act="account-create">${t('accounts.create')}</button>
+      </div>
+    </div>`;
+  },
+
   settings() {
     const vault = currentVault();
     return `<div class="panel"><h2>${t('settings.language')}</h2>
@@ -687,6 +711,13 @@ async function onClick(e) {
   } else if (act === 'snooze-backup') {
     prefs.set(LS_SNOOZE, String(Date.now() + 3 * 86400000));
     route();
+  } else if (act === 'account-switch') {
+    if (!confirm(t('accounts.switchConfirm'))) return;
+    requestVaultSwitch(btn.dataset.id);
+    return;
+  } else if (act === 'account-create') {
+    requestVaultCreate();
+    return;
   } else if (act === 'auto-backup-on') {
     try {
       const r = await enableAutoBackup();
@@ -966,6 +997,9 @@ document.addEventListener('change', (e) => {
     setLang(getLang());
     const vault = await requireVault();
     window.__vaultReady = true;
+    // 外部可见的账号快照：只含 accountId / vaultCount / 不透明 ref。
+    // 任何diagnostic/系统信息消费者拿不到账套名；内部账套页才使用 internalAccountView。
+    try { window.__mochiAccountExternal = (await accountViews()).external; } catch { /* 诊断失败不影响主流程 */ }
     const initStart = Math.round(performance.now());
 
     lock = new LeaderLock({ onChange: (isLeader, mode) => applyLeaderState(isLeader, mode) });

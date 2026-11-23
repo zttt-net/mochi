@@ -261,6 +261,21 @@ try {
     if (err) fail(`启动失败：${err}`);
     return `账本「E2E 账本」已解锁`;
   });
+  await check('账套管理页内部可见、外部投影脱敏', async () => {
+    await A.evalx("location.hash='#/accounts'");
+    await sleep(700);
+    const r = await A.evalx(`({
+      text: document.getElementById('view')?.innerText || '',
+      ext: JSON.stringify(window.__mochiAccountExternal || {}),
+      title: document.title
+    })`);
+    if (!r.text.includes('本机用户') || !r.text.includes('E2E 账本')) fail('内部账套页缺少账号或账套名');
+    if (r.ext.includes('E2E 账本') || r.ext.includes('本机用户')) fail(`外部投影泄露名称：${r.ext}`);
+    if (r.title.includes('E2E 账本')) fail(`窗口标题泄露账套名：${r.title}`);
+    await A.evalx("location.hash='#/dashboard'");
+    await sleep(400);
+    return '内部可见 / 外部仅 ref';
+  });
   await check('新账本带预置账户与分类（4 账户 / 14 分类）', async () => {
     await A.evalx("location.hash='#/master'");
     await sleep(600);
