@@ -38,6 +38,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // API 绝不进 SW 缓存：会话、账套列表、密文槽必须由服务器实时返回。
+  if (url.pathname.startsWith('/api/')) return;
 
   // 导航：优先网络拿最新入口，离线时回落到缓存的 index.html
   if (req.mode === 'navigate') {

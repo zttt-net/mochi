@@ -1,6 +1,6 @@
 {
   "name": "mochi-ledger",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "versionType": "minor",
   "private": true,
   "type": "module",
@@ -41,7 +41,9 @@
     "verify:accounts": "node tools/account-switch-verify.mjs",
     "verify:storage": "node tools/storage-location-verify.mjs",
     "verify:mobile": "node tools/mobile-smoke.mjs",
-    "verify:apple": "node tools/apple-ui-smoke.mjs"
+    "verify:apple": "node tools/apple-ui-smoke.mjs",
+    "verify:server": "node tools/server-mode-verify.mjs",
+    "build:server": "node tools/build-server-package.mjs"
   },
   "dependencies": {
     "sql.js": "1.16.0"

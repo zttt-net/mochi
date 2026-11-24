@@ -6,9 +6,13 @@
 //  * 口令不写 localStorage、不写 URL、不进 console；输入框 autocomplete=new-password。
 //  * 用户名即账本名，仅用于选择/显示，不参与密钥派生。
 import { t, errText } from './i18n.mjs';
-import * as reg from '../src/vault/registry.mjs';
+import * as reg from './vault-registry.mjs';
 import { passphraseStrength } from '../src/vault/crypto.mjs';
 import { takePendingAccountAction } from './local-account-ui.mjs';
+import { currentStorageMode } from './storage-location.mjs';
+import { MODE_SERVER } from '../src/storage-mode.mjs';
+import { serverApi } from './server-api.mjs';
+import { showServerAuth } from './server-auth-ui.mjs';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s) => document.querySelector(s);
@@ -44,14 +48,25 @@ export function requireVault() {
   const root = $('#vaultRoot');
   if (!root) return Promise.reject(new Error('VAULT_ROOT_MISSING'));
   return new Promise((resolve) => {
-    const pending = takePendingAccountAction();
-    if (pending.mode === 'create') ui.mode = 'create';
-    if (pending.target) {
-      ui.selected = pending.target;
-      // 跳过「记住账本」的首次选中，否则它会把刚点的切换目标覆盖掉。
-      ui.inited = true;
-    }
-    render(root, resolve);
+    const start = () => {
+      const pending = takePendingAccountAction();
+      if (pending.mode === 'create') ui.mode = 'create';
+      if (pending.target) {
+        ui.selected = pending.target;
+        // 跳过「记住账本」的首次选中，否则它会把刚点的切换目标覆盖掉。
+        ui.inited = true;
+      }
+      render(root, resolve);
+    };
+    if (currentStorageMode() !== MODE_SERVER) { start(); return; }
+    // 真实服务器模式：必须先有服务端会话，再列服务端账套。
+    serverApi.me().then((me) => {
+      if (me.authenticated) start();
+      else showServerAuth(root, { onAuthenticated: start });
+    }).catch((e) => {
+      ui.error = e.code || e.message || 'SERVER_AUTH_FAILED';
+      start();
+    });
   });
 }
 

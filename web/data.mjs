@@ -2,7 +2,9 @@
 // 读走内存镜像（启动时从 SQL 载入），写走 SQL 事务并立即 flush 到备用槽。
 import { MIGRATIONS, LATEST_VERSION } from '../src/db/migrations.mjs';
 import { IdbSlotStore } from './idb-slots.mjs';
-import { currentDbName } from './storage-location.mjs';
+import { currentDbName, currentStorageMode } from './storage-location.mjs';
+import { ServerSlotStore } from './server-slot-store.mjs';
+import { MODE_SERVER } from '../src/storage-mode.mjs';
 import { parseYuanToCents, addCents } from '../src/domain/money.mjs';
 import { localDateKey, toUtcIso, monthKey, timeFields } from '../src/domain/time.mjs';
 import { createBackup, openBackup } from '../src/backup/crypto.mjs';
@@ -124,8 +126,13 @@ export async function init({ vaultId, key, lang = 'zh' } = {}) {
   SQL = SQL_PREWARM
     ? await SQL_PREWARM
     : await window.initSqlJs({ locateFile: (f) => new URL(`./vendor/${f}`, import.meta.url).href });
-  // 存储位置（本机 / 本地模拟服务器）只决定密文槽落在哪个 IndexedDB 库。
-  slots = new IdbSlotStore({ vaultId, key, dbName: currentDbName() });
+  // 真实服务器模式走 ServerSlotStore（HTTP + LVLT1 密文）；其余模式落在 IndexedDB。
+  if (currentStorageMode() === MODE_SERVER) {
+    slots = new ServerSlotStore({ vaultId, key });
+    await slots.hydrate();
+  } else {
+    slots = new IdbSlotStore({ vaultId, key, dbName: currentDbName() });
+  }
 
   let loaded = false;
   try {

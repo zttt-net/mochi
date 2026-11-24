@@ -1,7 +1,10 @@
 // Web 存储位置：只切「加密槽所在的 IndexedDB 库」，不解密、不改密钥。
 // server-sim 是本地模拟，不是真实服务器；正式云端要求见 docs/SERVER-STORAGE.md。
 import { prefs } from './platform.mjs';
-import { copyVaultRecords, vaultRecordStatus } from './idb-slots.mjs';
+import { copyVaultRecords, vaultRecordStatus, readVaultRecords, writeVaultRecords } from './idb-slots.mjs';
+import { serverApi } from './server-api.mjs';
+import { MODE_SERVER } from '../src/storage-mode.mjs';
+import { toB64, fromB64 } from '../src/vault/crypto.mjs';
 import {
   MODE_LOCAL, MODE_SERVER_SIM, LOCAL_DB, SIM_DB,
   LS_MODE, LS_COPIED_AT, normalizeMode, dbNameFor, describeMode,
@@ -23,12 +26,14 @@ export function isDesktopShell() {
 /** 状态只读；两个位置都只报告是否存在密文记录，不报告明文内容。 */
 export async function storageStatus(vaultId, lang = 'zh') {
   const mode = currentStorageMode();
-  const [local, sim] = await Promise.all([
+  const [local, sim, account] = await Promise.all([
     vaultRecordStatus(vaultId, LOCAL_DB),
     vaultRecordStatus(vaultId, SIM_DB),
+    serverApi.me().catch(() => ({ authenticated: false, email: '' })),
   ]);
   return {
     mode,
+    account,
     dbName: dbNameFor(mode),
     desc: describeMode(mode, lang),
     simulated: mode === MODE_SERVER_SIM,
@@ -48,6 +53,43 @@ export async function switchStorageMode(mode, vaultId) {
   const before = currentStorageMode();
   if (!vaultId) throw Object.assign(new Error('VAULT_REQUIRED'), { code: 'VAULT_REQUIRED' });
   if (target === before) return { changed: false, mode: before };
+
+  // 进入真实服务器模式：先要求登录，再把该账套的密文记录上传。
+  if (target === MODE_SERVER) {
+    const me = await serverApi.me();
+    if (!me.authenticated) throw Object.assign(new Error('SERVER_LOGIN_REQUIRED'), { code: 'SERVER_LOGIN_REQUIRED' });
+    const reg = (await import('./vault-registry.mjs'));
+    const meta = await reg.getVault(vaultId);
+    if (!meta) throw Object.assign(new Error('VAULT_NOT_FOUND'), { code: 'VAULT_NOT_FOUND' });
+    await serverApi.createVault({
+      id: meta.id, name: meta.name, saltB64: meta.saltB64, verifierB64: meta.verifierB64,
+      kdfIterations: meta.kdfIterations, createdAtUtc: meta.createdAtUtc, format: meta.format || 1,
+    });
+    const raw = await readVaultRecords(vaultId, dbNameFor(before));
+    const records = Object.fromEntries(Object.entries(raw).map(([k, v]) => [
+      k, v && v.blob instanceof Uint8Array ? { ...v, blob: toB64(v.blob) } : v,
+    ]));
+    const cur = await serverApi.getRecords(vaultId);
+    await serverApi.putRecords(vaultId, Number(cur.version || 0), records);
+    prefs.set(LS_MODE, target);
+    prefs.set(LS_COPIED_AT, new Date().toISOString());
+    return { changed: true, mode: target, copied: Object.keys(records).length };
+  }
+
+  // 离开真实服务器模式：先把密文下载回目标 IndexedDB。
+  if (before === MODE_SERVER) {
+    const me = await serverApi.me();
+    if (!me.authenticated) throw Object.assign(new Error('SERVER_LOGIN_REQUIRED'), { code: 'SERVER_LOGIN_REQUIRED' });
+    const cur = await serverApi.getRecords(vaultId);
+    const records = Object.fromEntries(Object.entries(cur.records || {}).map(([k, v]) => [
+      k, v && typeof v.blob === 'string' ? { ...v, blob: fromB64(v.blob) } : v,
+    ]));
+    const written = await writeVaultRecords(vaultId, records, dbNameFor(target));
+    prefs.set(LS_MODE, target);
+    prefs.set(LS_COPIED_AT, new Date().toISOString());
+    return { changed: true, mode: target, copied: written };
+  }
+
   const fromDb = dbNameFor(before);
   const toDb = dbNameFor(target);
   const copied = await copyVaultRecords(vaultId, fromDb, toDb);

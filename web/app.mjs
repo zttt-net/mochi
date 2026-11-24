@@ -15,6 +15,9 @@ import { setTranslator } from './components/index.mjs';
 import { autoBackupStatus, startAutoBackupScheduler, maybeAutoBackup, enableAutoBackup, disableAutoBackup, setAutoBackupInterval } from './auto-backup.mjs';
 import { DEFAULT_TZ } from '../src/domain/time.mjs';
 import { storageStatus, switchStorageMode, syncStorageNow, isDesktopShell } from './storage-location.mjs';
+import { serverApi } from './server-api.mjs';
+import { showServerAuth } from './server-auth-ui.mjs';
+import { MODE_SERVER } from '../src/storage-mode.mjs';
 
 setTranslator((key) => t(key));
 
@@ -516,12 +519,20 @@ const views = {
       <div class="row"><span>${t('storage.local')}</span><span class="muted">${st.local.exists ? t('storage.present') : t('storage.absent')} · ${st.local.count} keys</span></div>
       <div class="row"><span>${t('storage.sim')}</span><span class="muted">${st.sim.exists ? t('storage.present') : t('storage.absent')} · ${st.sim.count} keys</span></div>
       <div class="row"><span>${t('storage.lastCopy')}</span><span class="muted">${st.lastCopiedAt ? new Date(st.lastCopiedAt).toLocaleString() : t('storage.never')}</span></div>
+      ${st.mode === MODE_SERVER ? `<div class="row"><span>${t('server.account')}</span><strong>${esc(st.account?.email || '—')}</strong></div>
+        <div class="row"><span>${t('server.loggedIn')}</span><span class="muted">${st.account?.authenticated ? '✓' : '—'}</span></div>` : ''}
       <div class="toolbar" style="margin-top:10px">
         ${desk
           ? `<span class="muted" style="font-size:12px">${t('storage.desktopHint')}</span>`
           : `<button class="primary" data-act="storage-local" ${st.mode === 'local' ? 'disabled' : ''}>${t('storage.chooseLocal')}</button>
              <button class="ghost" data-act="storage-sim" ${st.simulated ? 'disabled' : ''}>${t('storage.chooseSim')}</button>
-             <button class="ghost" data-act="storage-sync">${t('storage.sync')}</button>`}
+             <button class="ghost" data-act="storage-server" ${st.mode === MODE_SERVER ? 'disabled' : ''}>${t('storage.chooseServer')}</button>
+             <button class="ghost" data-act="storage-sync">${t('storage.sync')}</button>
+             ${st.mode === MODE_SERVER
+               ? (st.account?.authenticated
+                 ? `<button class="ghost" data-act="server-logout">${t('server.logoutBtn')}</button>`
+                 : `<button class="ghost" data-act="server-login">${t('server.loginBtn')}</button>`)
+               : ''}`}
       </div>
     </div>`;
     return `<div class="panel"><h2>${t('settings.language')}</h2>
@@ -737,9 +748,15 @@ async function onClick(e) {
   } else if (act === 'account-create') {
     requestVaultCreate();
     return;
-  } else if (act === 'storage-local' || act === 'storage-sim') {
+  } else if (act === 'server-login') {
+    showServerAuth(document.getElementById('modalRoot'));
+    return;
+  } else if (act === 'server-logout') {
+    try { await serverApi.logout(); toast(t('server.logoutOk')); lockVault(); } catch (e) { toast(e.code || e.message); }
+    return;
+  } else if (act === 'storage-local' || act === 'storage-sim' || act === 'storage-server') {
     if (!confirm(t('storage.switchConfirm'))) return;
-    const mode = act === 'storage-local' ? 'local' : 'server-sim';
+    const mode = act === 'storage-local' ? 'local' : (act === 'storage-server' ? 'server' : 'server-sim');
     try {
       const r = await switchStorageMode(mode, currentVault()?.id);
       if (!r.changed) return;

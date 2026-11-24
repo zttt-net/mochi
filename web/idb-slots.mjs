@@ -73,6 +73,36 @@ export async function copyVaultRecords(vaultId, fromDb, toDb) {
   return { copied: pairs.length, keys: picked };
 }
 
+/** 读取某账套的全部密文记录（供上传服务器） */
+export async function readVaultRecords(vaultId, dbName = DB_NAME) {
+  if (!vaultId) throw new Error('VAULT_ID_REQUIRED');
+  const prefix = `${vaultId}:`;
+  const all = await keys(dbName);
+  const picked = all.filter((k) => typeof k === 'string' && k.startsWith(prefix));
+  const out = {};
+  for (const k of picked) out[k] = await get(k, dbName);
+  return out;
+}
+
+/** 写入某账套的密文记录（供从服务器下载），先清旧键避免残留 */
+export async function writeVaultRecords(vaultId, records, dbName = DB_NAME) {
+  if (!vaultId) throw new Error('VAULT_ID_REQUIRED');
+  const prefix = `${vaultId}:`;
+  const old = (await keys(dbName)).filter((k) => typeof k === 'string' && k.startsWith(prefix));
+  for (const k of old) {
+    const db = await openDb(dbName);
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(k);
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    });
+  }
+  for (const [k, v] of Object.entries(records || {})) {
+    if (typeof k === 'string' && k.startsWith(prefix)) await set(k, v, dbName);
+  }
+  return Object.keys(records || {}).length;
+}
+
 /** 只读状态：目标库里有没有该账套的加密快照。 */
 export async function vaultRecordStatus(vaultId, dbName) {
   if (!vaultId) return { exists: false, count: 0 };

@@ -1,6 +1,6 @@
 // 本地账号 UI 适配：把「切换/新建账套」意图落到不透明待处理项，再重载进入锁屏。
 // 重载会丢弃内存密钥，因此切换必须重新输入目标账套口令，绝不跨账套复用密钥。
-import * as reg from '../src/vault/registry.mjs';
+import * as reg from './vault-registry.mjs';
 import { prefs } from './platform.mjs';
 import {
   internalAccountView, externalAccountView,
