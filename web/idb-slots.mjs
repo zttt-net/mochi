@@ -14,22 +14,25 @@ import { sha256Hex } from './platform.mjs';
 const DB_NAME = 'bookslite';
 const STORE = 'kv';
 
-let dbp = null;
-function openDb() {
-  if (dbp) return dbp;
-  dbp = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+// dbName 可注入：本机存储用 `bookslite`；「服务器模拟」用独立库，
+// 二者只交换**已经加密的 A/B 槽字节**，绝不导出明文账目或密钥。
+const dbp = new Map();
+function openDb(name = DB_NAME) {
+  if (dbp.has(name)) return dbp.get(name);
+  const p = new Promise((resolve, reject) => {
+    const req = indexedDB.open(name, 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-  return dbp;
+  dbp.set(name, p);
+  return p;
 }
 
-async function get(key) {
-  const db = await openDb();
+async function get(key, name = DB_NAME) {
+  const db = await openDb(name);
   return new Promise((resolve, reject) => {
     const r = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
     r.onsuccess = () => resolve(r.result ?? null);
@@ -37,8 +40,8 @@ async function get(key) {
   });
 }
 
-async function set(key, value) {
-  const db = await openDb();
+async function set(key, value, name = DB_NAME) {
+  const db = await openDb(name);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put(value, key);
@@ -47,12 +50,45 @@ async function set(key, value) {
   });
 }
 
+async function keys(name = DB_NAME) {
+  const db = await openDb(name);
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys();
+    r.onsuccess = () => resolve(r.result ?? []);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/**
+ * 把某个账套的全部密文记录（A/B 槽 + meta + 迁移安全快照）从一个库复制到另一个库。
+ * 只搬运 `<vaultId>:` 前缀的原始加密记录；不解密、不改密钥、不碰账本清单。
+ */
+export async function copyVaultRecords(vaultId, fromDb, toDb) {
+  if (!vaultId) throw new Error('VAULT_ID_REQUIRED');
+  const prefix = `${vaultId}:`;
+  const all = await keys(fromDb);
+  const picked = all.filter((k) => typeof k === 'string' && k.startsWith(prefix));
+  const pairs = await Promise.all(picked.map(async (k) => [k, await get(k, fromDb)]));
+  for (const [k, v] of pairs) await set(k, v, toDb);
+  return { copied: pairs.length, keys: picked };
+}
+
+/** 只读状态：目标库里有没有该账套的加密快照。 */
+export async function vaultRecordStatus(vaultId, dbName) {
+  if (!vaultId) return { exists: false, count: 0 };
+  const prefix = `${vaultId}:`;
+  const all = await keys(dbName);
+  const picked = all.filter((k) => typeof k === 'string' && k.startsWith(prefix));
+  return { exists: picked.some((k) => k.endsWith(':meta')), count: picked.length };
+}
+
 export class IdbSlotStore {
-  /** @param {{vaultId:string, key:CryptoKey}} opts 未解锁时构造会抛 VAULT_LOCKED */
-  constructor({ vaultId, key } = {}) {
+  /** @param {{vaultId:string, key:CryptoKey, dbName?:string}} opts 未解锁时构造会抛 VAULT_LOCKED */
+  constructor({ vaultId, key, dbName = DB_NAME } = {}) {
     if (!vaultId || !key) throw Object.assign(new Error('VAULT_LOCKED'), { code: 'VAULT_LOCKED' });
     this.vaultId = vaultId;
     this.key = key;
+    this.dbName = dbName;
     this.prefix = `${vaultId}:`;
   }
 
@@ -72,10 +108,10 @@ export class IdbSlotStore {
     return { bytes, checksum, schemaVersion: rec.schemaVersion };
   }
 
-  async meta() { return get(this.k('meta')); }
+  async meta() { return get(this.k('meta'), this.dbName); }
 
   async _readSlot(name) {
-    return this._unpack(await get(this.k(`slot:${name}`)));
+    return this._unpack(await get(this.k(`slot:${name}`), this.dbName));
   }
 
   async read() {
@@ -101,7 +137,7 @@ export class IdbSlotStore {
     const target = active === 'A' ? 'B' : 'A';
     const packed = await this._pack(bytes, { schemaVersion });
 
-    await set(this.k(`slot:${target}`), packed);
+    await set(this.k(`slot:${target}`), packed, this.dbName);
     const next = {
       activeSlot: target,
       seq: (meta?.seq ?? 0) + 1,
@@ -109,7 +145,7 @@ export class IdbSlotStore {
       schemaVersion,
       utcCommittedAt: new Date().toISOString(),
     };
-    await set(this.k('meta'), next);
+    await set(this.k('meta'), next, this.dbName);
     return next;
   }
 
@@ -121,12 +157,12 @@ export class IdbSlotStore {
     if (!key) throw Object.assign(new Error('SAFETY_KEY_REQUIRED'), { code: 'SAFETY_KEY_REQUIRED' });
     if (!bytes || !bytes.byteLength) throw Object.assign(new Error('EMPTY_SNAPSHOT'), { code: 'EMPTY_SNAPSHOT' });
     const packed = await this._pack(bytes, { label, schemaVersion, atUtc: new Date().toISOString() });
-    await set(this.k(`safety:${key}`), packed);
+    await set(this.k(`safety:${key}`), packed, this.dbName);
     return { key: this.k(`safety:${key}`), checksum: packed.checksum, bytes: bytes.byteLength, atUtc: packed.atUtc };
   }
 
   async getSafety(key) {
-    const rec = await get(this.k(`safety:${key}`));
+    const rec = await get(this.k(`safety:${key}`), this.dbName);
     if (!rec?.blob) return null;
     const r = await this._unpack(rec);
     if (!r || r.corrupt) return { corrupt: true, key: this.k(`safety:${key}`) };

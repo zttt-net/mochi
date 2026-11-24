@@ -14,6 +14,7 @@ import { prefs, device } from './platform.mjs';
 import { setTranslator } from './components/index.mjs';
 import { autoBackupStatus, startAutoBackupScheduler, maybeAutoBackup, enableAutoBackup, disableAutoBackup, setAutoBackupInterval } from './auto-backup.mjs';
 import { DEFAULT_TZ } from '../src/domain/time.mjs';
+import { storageStatus, switchStorageMode, syncStorageNow, isDesktopShell } from './storage-location.mjs';
 
 setTranslator((key) => t(key));
 
@@ -504,8 +505,25 @@ const views = {
     </div>`;
   },
 
-  settings() {
+  async settings() {
     const vault = currentVault();
+    const st = await storageStatus(vault?.id, getLang());
+    const desk = isDesktopShell();
+    const storagePanel = `<div class="panel"><h2>${t('storage.title')}</h2>
+      <div class="row"><span>${t('storage.current')}</span><strong>${esc(st.desc.label)}</strong></div>
+      ${st.simulated ? `<div class="row"><span class="badge">${t('storage.simBadge')}</span></div>` : ''}
+      <div class="muted" style="font-size:12px;margin:8px 0">${esc(st.desc.hint)}</div>
+      <div class="row"><span>${t('storage.local')}</span><span class="muted">${st.local.exists ? t('storage.present') : t('storage.absent')} · ${st.local.count} keys</span></div>
+      <div class="row"><span>${t('storage.sim')}</span><span class="muted">${st.sim.exists ? t('storage.present') : t('storage.absent')} · ${st.sim.count} keys</span></div>
+      <div class="row"><span>${t('storage.lastCopy')}</span><span class="muted">${st.lastCopiedAt ? new Date(st.lastCopiedAt).toLocaleString() : t('storage.never')}</span></div>
+      <div class="toolbar" style="margin-top:10px">
+        ${desk
+          ? `<span class="muted" style="font-size:12px">${t('storage.desktopHint')}</span>`
+          : `<button class="primary" data-act="storage-local" ${st.mode === 'local' ? 'disabled' : ''}>${t('storage.chooseLocal')}</button>
+             <button class="ghost" data-act="storage-sim" ${st.simulated ? 'disabled' : ''}>${t('storage.chooseSim')}</button>
+             <button class="ghost" data-act="storage-sync">${t('storage.sync')}</button>`}
+      </div>
+    </div>`;
     return `<div class="panel"><h2>${t('settings.language')}</h2>
       <div class="seg" style="max-width:260px">
         <button data-act="lang" data-lang="zh" class="${getLang() === 'zh' ? 'on' : ''}">简体中文</button>
@@ -540,6 +558,7 @@ const views = {
           <div class="muted" style="font-size:12px;margin-top:8px">${s.supported ? t('autoBackup.hint') : t('autoBackup.unsupported')}</div>`;
         })()}
       </div>
+      ${storagePanel}
       <div class="panel"><h2>${t('settings.about')}</h2>
         <div class="row"><span>${t('settings.version')}</span><span class="muted" id="appVersion">v${APP_VERSION}</span></div>
         <div class="row"><span>${t('data.schema')}</span><span class="muted">v${store.schemaVersion} · SQLite WASM · 本地</span></div>
@@ -717,6 +736,22 @@ async function onClick(e) {
     return;
   } else if (act === 'account-create') {
     requestVaultCreate();
+    return;
+  } else if (act === 'storage-local' || act === 'storage-sim') {
+    if (!confirm(t('storage.switchConfirm'))) return;
+    const mode = act === 'storage-local' ? 'local' : 'server-sim';
+    try {
+      const r = await switchStorageMode(mode, currentVault()?.id);
+      if (!r.changed) return;
+      lockVault();
+    } catch (e) { toast(e.code || e.message); }
+    return;
+  } else if (act === 'storage-sync') {
+    if (!confirm(t('storage.syncConfirm'))) return;
+    try {
+      await syncStorageNow(currentVault()?.id);
+      toast(t('toast.saved')); route();
+    } catch (e) { toast(e.code || e.message); }
     return;
   } else if (act === 'auto-backup-on') {
     try {

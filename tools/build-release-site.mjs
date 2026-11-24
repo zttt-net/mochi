@@ -267,12 +267,23 @@ Python \`http.server\` 对 \`.mjs\` 可能返回 \`application/octet-stream\`；
 
 ## 四、数据说明
 
-- 账本存在**浏览器本地 IndexedDB**，不上传服务器；origin 变了（换域名/换端口）等于换了一台机器，
+- 账本默认存在**浏览器本地 IndexedDB**，不上传服务器；origin 变了（换域名/换端口）等于换了一台机器，
   需要用数据页的 \`.blbk\` 备份迁移。
-- 服务器只是静态文件托管，不接收、不保存任何账目，也不需要任何后端或数据库。
+- 服务器当前只是静态文件托管，不接收、不保存任何账目，也不需要任何后端或数据库。
+- 设置页可切到「服务器（本地模拟）」：它只是本机第二个 IndexedDB（\`mochi-server-sim\`），
+  **不是远程服务器**，仅用于验证位置切换与状态显示，不能当作云备份。
 - 桌面版数据存在 \`%APPDATA%\\MochiLedger\`，与浏览器版互不共享，靠 \`.blbk\` 互导。
 
-## 五、校验
+## 五、正式服务器存储要求（当前未启用）
+
+若要上线真正的"服务器存储"，必须先在 WorkBuddy 开通云服务并使用同一 \`applicationId\` 发布，
+然后满足：邮箱注册/登录与会话、按 \`userId\` 严格隔离账套、服务端只存密文槽、前端只用 \`publicConfig\`
+的 \`endpoint\`/\`publishableKey\`/\`oauthRelayBaseUrl\`（禁止硬编码）、全站 HTTPS、离线与配额失败提示、
+乐观并发控制避免两端写入互相覆盖。详见包内 \`docs/SERVER-STORAGE.md\`。
+
+**在云服务开通并验收前，不要向用户宣称支持服务器存储。**
+
+## 六、校验
 
 \`\`\`bash
 cd downloads
@@ -282,7 +293,7 @@ sha256sum -c SHA256SUMS-desktop-${version}.txt
 sha256sum -c SHA256SUMS-web-${version}.txt
 \`\`\`
 
-## 六、重新生成
+## 七、重新生成
 
 \`\`\`bash
 npm run release          # Web 包：gate → build → verify → smoke

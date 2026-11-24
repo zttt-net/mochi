@@ -39,6 +39,7 @@
     "release:site": "node tools/build-release-site.mjs",
     "verify:site": "node tools/site-smoke.mjs",
     "verify:accounts": "node tools/account-switch-verify.mjs",
+    "verify:storage": "node tools/storage-location-verify.mjs",
     "verify:mobile": "node tools/mobile-smoke.mjs",
     "verify:apple": "node tools/apple-ui-smoke.mjs"
   },

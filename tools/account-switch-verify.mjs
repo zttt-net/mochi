@@ -27,7 +27,7 @@ try {
   await prepareApp(A, { url: `${BASE}/web/index.html` });
 
   await check('创建第二个账套', () => A.evalx(`(async () => {
-    const reg = await import(new URL('./src/vault/registry.mjs', document.querySelector('script[type=module]').src).href);
+    const reg = await import(new URL('./src/vault/registry.mjs', document.querySelector('script[type=module]').src).href).catch(() => import(new URL('../src/vault/registry.mjs', document.querySelector('script[type=module]').src).href));
     await reg.createVault({ name: ${JSON.stringify(SECOND_NAME)}, passphrase: ${JSON.stringify(SECOND_PASS)} });
     return (await reg.listVaults()).length;
   })()`));
