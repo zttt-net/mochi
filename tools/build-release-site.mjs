@@ -274,14 +274,14 @@ Python \`http.server\` 对 \`.mjs\` 可能返回 \`application/octet-stream\`；
   **不是远程服务器**，仅用于验证位置切换与状态显示，不能当作云备份。
 - 桌面版数据存在 \`%APPDATA%\\MochiLedger\`，与浏览器版互不共享，靠 \`.blbk\` 互导。
 
-## 五、正式服务器存储要求（当前未启用）
+## 五、服务器存储（自托管）
 
-若要上线真正的"服务器存储"，必须先在 WorkBuddy 开通云服务并使用同一 \`applicationId\` 发布，
-然后满足：邮箱注册/登录与会话、按 \`userId\` 严格隔离账套、服务端只存密文槽、前端只用 \`publicConfig\`
-的 \`endpoint\`/\`publishableKey\`/\`oauthRelayBaseUrl\`（禁止硬编码）、全站 HTTPS、离线与配额失败提示、
-乐观并发控制避免两端写入互相覆盖。详见包内 \`docs/SERVER-STORAGE.md\`。
+本包可配合 \`mochi-server-<version>.zip\` 使用：Node 服务提供邮箱注册/登录、按用户隔离的账套与密文槽 API。
+前端在设置页选择「服务器（自托管）」后，用邮箱注册/登录，再把账套切换到服务器；服务端只存 LVLT1 密文，
+账本密钥仍在浏览器内存。\`server-sim\` 只是本机第二个 IndexedDB，不是云端。
 
-**在云服务开通并验收前，不要向用户宣称支持服务器存储。**
+部署必须：HTTPS 反向代理、备份 \`server-data/db.json\`、限制 8080 端口来源、按 \`docs/SERVER-STORAGE.md\`
+完成用户隔离与并发冲突验收。
 
 ## 六、校验
 
